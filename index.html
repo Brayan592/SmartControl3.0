@@ -1,0 +1,2587 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartControl v3.5 - Gestor de Recargas</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+    <style>
+        /* Fuentes: Inter (Base) y Great Vibes (Títulos Festivos) */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap');
+        
+        /* --- Variables de Color: Navidad Premium VIP --- */
+        :root {
+            --primary-color: #B22222;       /* Rojo Real (Rojo Ladrillo) */
+            --primary-color-dark: #8B0000;  /* Rojo Oscuro */
+            --success-color: #006400;      /* Verde Bosque */
+            --gold-accent: #FFD700;       /* Oro */
+            --cream-bg: #FFFDF0;          /* Fondo Crema */
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--cream-bg); 
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cg fill-opacity='0.1' fill='%23D4AF37'%3E%3Cpath d='M23.2 9.2c3.2-3.2 8.3-3.2 11.5 0l11.5 11.5c3.2 3.2 3.2 8.3 0 11.5L34.7 43.7c-3.2 3.2-8.3 3.2-11.5 0L11.7 32.2c-3.2-3.2-3.2-8.3 0-11.5l11.5-11.5zM73.2 9.2c3.2-3.2 8.3-3.2 11.5 0l11.5 11.5c3.2 3.2 3.2 8.3 0 11.5L84.7 43.7c-3.2 3.2-8.3 3.2-11.5 0L61.7 32.2c-3.2-3.2-3.2-8.3 0-11.5l11.5-11.5zM23.2 59.2c3.2-3.2 8.3-3.2 11.5 0l11.5 11.5c3.2 3.2 3.2 8.3 0 11.5L34.7 93.7c-3.2 3.2-8.3 3.2-11.5 0L11.7 82.2c-3.2-3.2-3.2-8.3 0-11.5l11.5-11.5zM73.2 59.2c3.2-3.2 8.3-3.2 11.5 0l11.5 11.5c3.2 3.2 3.2 8.3 0 11.5L84.7 93.7c-3.2 3.2-8.3 3.2-11.5 0L61.7 82.2c-3.2-3.2-3.2-8.3 0-11.5l11.5-11.5z'/%3E%3C/g%3E%3C/svg%3E");
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale; 
+        }
+
+        /* --- Nieve --- */
+        #snow-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 10000;
+            background-image: 
+                url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAABHNCSVQICAgIfAhkiAAAAAlwSFlzAAALEwAACxMBAJqcGAAAAIBJREFUOI1jZGRgZEAFjCrbiJmNYjKYuYvL2FiYtYvNhYnNzcXBxsa+iYn+RxMjiX/+//8M/P//PxnAv39/MASxMDCwMTAwMnAyMbAxsLAysLJwM3AwcAIwMYrLwcXEycLMxMbAxMbOwcnOwc3NwcvLw8/PwNDIwPDQwMbGysbOwc7BycfPz8DAAAAe2BqfVj4jOAAAAABJRU5ErkJggg=='),
+                url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAABHNCSVQICAgIfAhkiAAAAAlwSFlzAAALEwAACxMBAJqcGAAAAH5JREFUOI1jZGBgYJjMxsLAwMAo3MTEwMDo/v//P8P///8ZGBj+////GQwMDBYQBLFgcHIxMEIwMDCysLJwM3AwcAIQBgYWBjYWNiY2NhZmNnYWdnb2LkYGBoY+BoY+RoYGRsYWBnYmJnYmJnYWBnYGBoYGBgYGRhCGAAAWvBqfXpYh+gAAAABJRU5ErkJggg=='),
+                url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAABHNCSVQICAgIfAhkiAAAAAlwSFlzAAALEwAACxMBAJqcGAAAAH5JREFUOI1jZGBgYJjMxsLAwMAo3MTEwMDo/v//P8P///8ZGBj+////GQwMDBYQBLFgcHIxMEIwMDCysLJwM3AwcAIQBgYWBjYWNiY2NhZmNnYWdnb2LkYGBoY+BoY+RoYGRsYWBnYmJnYmJnYWBnYGBoYGBgYGRhCGAAAWvBqfXpYh+gAAAABJRU5ErkJggg==');
+            animation: snow 10s linear infinite, snow2 20s linear infinite, snow3 30s linear infinite;
+        }
+        @keyframes snow {
+          0% { background-position: 0 0, 0 0, 0 0; }
+          100% { background-position: 500px 1000px, 400px 400px, 300px 300px; }
+        }
+        @keyframes snow2 {
+          0% { background-position: 0 0, 0 0, 0 0; }
+          100% { background-position: 500px 1000px, 600px 600px, 400px 400px; }
+        }
+        @keyframes snow3 {
+          0% { background-position: 0 0, 0 0, 0 0; }
+          100% { background-position: 500px 1000px, 700px 700px, 500px 500px; }
+        }
+        
+        /* Títulos festivos */
+        h1, h2, h3 {
+            font-family: 'Great Vibes', cursive;
+            font-weight: 500;
+            letter-spacing: 1px;
+        }
+
+        /* --- INTRO (Versión Navidad MEJORADA) --- */
+        #splash-screen {
+            background: radial-gradient(circle at center, var(--primary-color-dark) 0%, #000000 100%);
+            color: white;
+            z-index: 9999;
+        }
+        
+        .streaming-logo-container {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .streaming-logo {
+            filter: drop-shadow(0 0 25px rgba(255, 215, 0, 0.7));
+            animation: logo-breath 3s infinite ease-in-out;
+            color: var(--gold-accent);
+        }
+
+        @keyframes logo-breath {
+            0%, 100% { transform: scale(1) rotate(0deg); filter: drop-shadow(0 0 15px rgba(255, 215, 0, 0.5)); }
+            50% { transform: scale(1.1) rotate(5deg); filter: drop-shadow(0 0 40px rgba(255, 215, 0, 1)); }
+        }
+
+        .streaming-text {
+            font-family: 'Great Vibes', cursive;
+            font-size: 3.5rem; 
+            font-weight: 500;
+            letter-spacing: 1px;
+            text-transform: capitalize; 
+            background: linear-gradient(90deg, #fff, var(--gold-accent), #fff);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: shimmer 3s linear infinite;
+        }
+
+        @keyframes shimmer {
+            to { background-position: 200% center; }
+        }
+
+        @keyframes cinematic-exit {
+            0% { opacity: 1; transform: scale(1); }
+            100% { opacity: 0; transform: scale(1.2); visibility: hidden; }
+        }
+        
+        .splash-exit {
+            animation: cinematic-exit 0.8s cubic-bezier(0.7, 0, 0.3, 1) forwards;
+        }
+
+        /* --- ESTILOS (Versión Navidad) --- */
+        #sidebar {
+            background-color: var(--success-color); 
+            border-right: 2px solid var(--gold-accent); 
+        }
+        
+        #app-header {
+            color: var(--gold-accent) !important;
+            font-family: 'Great Vibes', cursive;
+            font-size: 1.75rem; 
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .nav-link {
+            transition: all 0.2s ease-in-out;
+            border-radius: 10px; 
+            margin: 0 8px; 
+            font-weight: 500; 
+            color: var(--cream-bg); 
+        }
+        .nav-link:hover {
+            background-color: rgba(255, 255, 255, 0.1); 
+            color: var(--gold-accent); 
+            transform: none; 
+        }
+        .nav-link.active {
+            background-color: var(--primary-color); 
+            color: white !important;
+            box-shadow: 0 4px 14px rgba(255, 215, 0, 0.2); 
+            transform: scale(1.02); 
+            font-weight: 600;
+            border: 1px solid var(--gold-accent); 
+        }
+        
+        .nav-link .text-xl {
+            transition: transform 0.3s ease-in;
+        }
+        .nav-link:hover .text-xl {
+            transform: rotate(15deg) scale(1.1);
+            transition: transform 0.2s ease-out;
+        }
+
+        h2.text-3xl.font-bold {
+            font-weight: 500; 
+            letter-spacing: -0.025em; 
+            color: var(--success-color); 
+            font-size: 2.8rem; 
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+        }
+
+        .bg-white.shadow-lg {
+             box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.03); 
+             border: 1px solid #e5e7eb; 
+             background-color: white;
+        }
+
+        .input-group {
+            position: relative;
+            padding-top: 1.25rem; 
+        }
+        .input-group input:not([type="checkbox"]) {
+            padding-top: 0.75rem;
+        }
+        .input-group label {
+            position: absolute;
+            top: 50%; 
+            left: 0.75rem;
+            transform: translateY(-50%);
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            pointer-events: none;
+            color: #6b7280; 
+            font-weight: 500; 
+        }
+        .input-group input:focus {
+            border-color: var(--primary-color); 
+            box-shadow: 0 0 0 3px rgba(178, 34, 34, 0.1); 
+        }
+        
+        .input-group input:focus + label,
+        .input-group input:not(:placeholder-shown) + label {
+            top: 0;
+            transform: translateY(-50%) scale(0.85); 
+            font-size: 0.875rem; 
+            font-weight: 600; 
+            color: var(--primary-color-dark); 
+            background-color: white;
+            padding: 0 0.5rem; 
+            left: 0.5rem; 
+        }
+        
+        .input-group select + label {
+            top: 0;
+            transform: translateY(-50%) scale(0.85);
+            font-size: 0.875rem;
+            font-weight: 600;
+            background-color: white;
+            padding: 0 0.5rem;
+            left: 0.5rem;
+        }
+
+        .toast-item.bg-green-600 { 
+            background-color: var(--success-color) !important; 
+            border-color: #004d00 !important; 
+            color: white !important;
+        }
+        .toast-item.bg-red-600 { 
+            background-color: var(--gold-accent) !important; 
+            border-color: #daa520 !important; 
+            color: #333 !important; 
+        }
+        .toast-item.bg-blue-600 { 
+            background-color: var(--primary-color) !important; 
+            border-color: var(--primary-color-dark) !important; 
+            color: white !important;
+        }
+
+        button:active {
+            transform: scale(0.96) !important; 
+            transition-duration: 0.05s; 
+        }
+        
+        /* --- ANIMACIÓN DE BOTONES OPTIMIZADA --- */
+        @keyframes pulse-glow-red {
+            0%, 100% { box-shadow: 0 4px 14px rgba(178, 34, 34, 0.4); transform: scale(1); }
+            50% { box-shadow: 0 6px 20px rgba(178, 34, 34, 0.7); transform: scale(1.03); }
+        }
+        .btn-premium-navidad {
+            animation: pulse-glow-red 2.5s infinite ease-in-out;
+        }
+        
+        @keyframes pulse-glow-green {
+            0%, 100% { box-shadow: 0 4px 14px rgba(0, 100, 0, 0.4); transform: scale(1); }
+            50% { box-shadow: 0 6px 20px rgba(0, 100, 0, 0.7); transform: scale(1.03); }
+        }
+        .btn-success-navidad {
+            animation: pulse-glow-green 2.5s infinite ease-in-out;
+        }
+        /* --- FIN ANIMACIÓN BOTONES --- */
+
+        @keyframes slide-up-fade {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .content-fade-in {
+            animation: slide-up-fade 0.5s cubic-bezier(0.215, 0.61, 0.355, 1) forwards;
+            opacity: 0;
+        }
+        
+        .metric-value {
+            font-variant-numeric: tabular-nums; 
+            transition: all 0.5s ease-out;
+        }
+        .metric-rising {
+            transform: scale(1.05);
+            color: var(--success-color); 
+        }
+        
+        @keyframes slide-out-right {
+            0% { transform: translateX(0); opacity: 1; background-color: #fef2f2; } 
+            100% { transform: translateX(100%); opacity: 0; }
+        }
+        .slide-out-active {
+            animation: slide-out-right 0.5s ease-in forwards;
+            pointer-events: none; 
+        }
+
+        @keyframes flip-card {
+            0% { transform: rotateY(0deg) scale(1); }
+            50% { transform: rotateY(90deg) scale(1.05); }
+            100% { transform: rotateY(0deg) scale(1); }
+        }
+        .flipped-card {
+            animation: flip-card 0.7s ease-in-out;
+        }
+
+        /* --- LLUVIA DE DINERO --- */
+        @keyframes fall {
+            0% { 
+                opacity: 1;
+                transform: translate3d(0, -100px, 0) rotate(0deg); 
+            }
+            100% { 
+                opacity: 0; 
+                transform: translate3d(var(--drift), 100vh, 0) rotate(var(--r)); 
+            }
+        }
+        
+        .money-rain-container {
+            position: fixed; 
+            inset: 0; 
+            pointer-events: none; 
+            z-index: 9999; 
+            overflow: hidden;
+            display: block; 
+        }
+        
+        .money-rain-container span {
+            position: absolute;
+            top: 0; 
+            left: 0;
+            width: 50px; 
+            height: 50px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 30px;
+            user-select: none;
+            will-change: transform;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        /* --- ESTILOS PARA TICKET IMPRIMIBLE --- */
+        #ticket-content {
+            font-family: 'Arial', sans-serif;
+        }
+        #ticket-content h2 {
+            font-family: 'Great Vibes', cursive;
+            text-align: center;
+            color: var(--success-color);
+            margin-top: 0;
+            font-size: 2.5rem;
+        }
+        #ticket-content p {
+            font-size: 14px;
+            line-height: 1.6;
+            color: #333;
+        }
+        #ticket-content .item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px dashed #eee;
+        }
+        #ticket-content .item strong {
+            color: #000;
+        }
+        #ticket-content .total {
+            display: flex;
+            justify-content: space-between;
+            padding-top: 15px;
+            margin-top: 10px;
+            font-size: 20px;
+            font-weight: bold;
+            border-top: 2px solid #333;
+        }
+        #ticket-content .footer {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 12px;
+            color: #777;
+        }
+
+        /* --- ESTILOS DE IMPRESIÓN --- */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #ticket-modal-content, #ticket-modal-content * {
+                visibility: visible;
+            }
+            #ticket-modal {
+                position: absolute;
+                left: 0;
+                top: 0;
+                margin: 0;
+                padding: 0;
+                width: 100%;
+                height: 100%;
+                z-index: 9999;
+                overflow: visible;
+                background: #fff;
+            }
+            #ticket-modal-content {
+                width: 100%;
+                border: none;
+                box-shadow: none;
+                padding: 10px;
+                margin: 0;
+            }
+            .no-print {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="snow-overlay"></div>
+
+    <div id="custom-confirm-modal" class="fixed inset-0 bg-gray-900 bg-opacity-75 z-[60] flex items-center justify-center p-4 hidden">
+        <div class="bg-white p-6 rounded-xl shadow-2xl w-full max-w-sm transform transition-all duration-300">
+            <div class="flex justify-between items-center border-b pb-3 mb-4 no-print">
+                <h3 id="confirm-modal-title" class="text-xl font-bold text-gray-800">Confirmar Acción</h3>
+                <button onclick="closeCustomConfirmModal()" class="text-gray-500 hover:text-gray-800 transition duration-150"><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg></button>
+            </div>
+            <p id="confirm-modal-message" class="text-gray-700 mb-6">¿Estás seguro de que quieres realizar esta acción?</p>
+            <div class="flex justify-end space-x-3 no-print">
+                <button onclick="closeCustomConfirmModal()" class="py-2 px-4 rounded-lg font-semibold transition duration-150 bg-gray-200 hover:bg-gray-300 text-gray-700">Cancelar</button>
+                <button id="confirm-modal-action-btn" class="py-2 px-4 rounded-lg font-semibold transition duration-150 text-white bg-red-600 hover:bg-red-700">Aceptar</button>
+            </div>
+        </div>
+    </div>
+    
+    <div id="money-rain-container" class="money-rain-container hidden"></div>
+
+    <div id="password-gate" class="fixed inset-0 z-50 bg-gray-900 flex items-center justify-center p-4 transition-opacity duration-500 ease-out">
+        <div class="bg-white p-8 md:p-10 rounded-xl shadow-2xl w-full max-w-md text-center transform transition duration-500 ease-in-out scale-100">
+            <svg class="w-16 h-16 mx-auto mb-4" style="color: var(--primary-color);" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v3h8z"></path></svg>
+            <h2 class="text-2xl font-bold text-gray-800 mb-2" style="font-family: 'Inter', sans-serif;">Acceso Restringido</h2>
+            <p class="text-gray-600 mb-6">Por favor, introduce la contraseña para continuar.</p>
+            
+            <form id="password-form" onsubmit="event.preventDefault();">
+                <input type="password" id="password-input" 
+                       class="w-full px-4 py-3 border border-gray-300 rounded-lg text-lg text-center tracking-widest focus:ring-red-500 focus:border-red-500 transition-colors duration-200" 
+                       placeholder="****" maxlength="4" required autofocus
+                       oninput="if(this.value.length === 4) checkPassword();"
+                       style="--tw-ring-color: var(--primary-color); --tw-border-color: var(--primary-color);"> 
+                
+                <p id="password-error" class="text-red-500 mt-3 hidden text-sm font-medium">Contraseña incorrecta. Inténtalo de nuevo.</p>
+
+                <button type="button" onclick="checkPassword()"
+                        class="mt-6 w-full text-white py-3 rounded-lg font-semibold transition duration-150 shadow-lg hover:shadow-xl transform hover:scale-[1.01] active:scale-[0.98] btn-premium-navidad"
+                        style="background-color: var(--primary-color);">
+                    Desbloquear Acceso
+                </button>
+            </form>
+        </div>
+    </div>
+    
+    <div id="splash-screen" class="fixed inset-0 flex flex-col items-center justify-center transition-all duration-1000 hidden">
+        <div class="streaming-logo-container">
+            <svg class="w-24 h-24 mb-6 streaming-logo" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"></path>
+            </svg>
+            <h1 id="splash-app-name" class="text-4xl streaming-text mb-2">SmartControl</h1>
+            <div class="w-32 h-1 bg-gray-800 rounded-full mt-4 overflow-hidden">
+                <div class="h-full animate-[width_2s_ease-in-out_infinite]" style="width: 50%; background-color: var(--gold-accent);"></div>
+            </div>
+            <p class="text-gray-500 text-xs mt-4 tracking-widest uppercase">Cargando Sistema v3.5</p> </div>
+    </div>
+    
+    <div id="app-content" class="min-h-screen hidden opacity-0 transition-opacity duration-500 ease-out">
+        <div id="app" class="min-h-screen flex flex-col lg:flex-row">
+            
+            <aside id="sidebar" class="w-64 bg-white flex-shrink-0 fixed inset-y-0 left-0 transform -translate-x-full lg:relative lg:translate-x-0 transition-transform duration-300 z-40">
+                <div class="p-6 border-b" style="border-color: rgba(255, 215, 0, 0.3);">
+                    <h1 id="app-header" class="text-xl font-extrabold text-gray-800 tracking-wider">SmartControl</h1>
+                </div>
+                <nav class="p-4 space-y-2">
+                    <div id="nav-inicio" onclick="playSound('click'); loadSection('inicio')" class="nav-link active p-3 text-sm font-medium flex items-center">
+                        <span class="text-xl mr-3">🎄</span> Inicio
+                    </div>
+                    <div id="nav-historial" onclick="playSound('click'); loadSection('historial')" class="nav-link p-3 text-sm font-medium text-gray-700 flex items-center">
+                        <span class="text-xl mr-3">🎅</span> Historial
+                    </div>
+                    <div id="nav-reportes" onclick="playSound('click'); loadSection('reportes')" class="nav-link p-3 text-sm font-medium text-gray-700 flex items-center">
+                        <span class="text-xl mr-3">🎁</span> Reportes
+                    </div>
+                    <div id="nav-historialreportes" onclick="playSound('click'); loadSection('historialreportes')" class="nav-link p-3 text-sm font-medium text-gray-700 flex items-center">
+                        <span class="text-xl mr-3">🔔</span> Historial de Reportes
+                    </div>
+                    <div id="nav-companias" onclick="playSound('click'); loadSection('companias')" class="nav-link p-3 text-sm font-medium text-gray-700 flex items-center">
+                        <span class="text-xl mr-3">🦌</span> Compañías
+                    </div>
+                    <div id="nav-montocomisiones" onclick="playSound('click'); loadSection('montocomisiones')" class="nav-link p-3 text-sm font-medium text-gray-700 flex items-center">
+                        <span class="text-xl mr-3">🌟</span> Montos y Comisiones
+                    </div>
+                    <div id="nav-configuracion" onclick="playSound('click'); loadSection('configuracion')" class="nav-link p-3 text-sm font-medium text-gray-700 flex items-center border-t mt-4 pt-4" style="border-color: rgba(255, 215, 0, 0.2);">
+                        <span class="text-xl mr-3">🕯️</span> Configuración
+                    </div>
+                </nav>
+            </aside>
+
+            <main id="main-content" class="flex-grow p-4 sm:p-8 transition-all duration-300 w-full lg:w-auto">
+                </main>
+        </div>
+    </div>
+    
+    <button id="device-indicator-btn" onclick="toggleSidebar()" 
+        class="fixed bottom-4 left-4 z-30 p-3 rounded-full shadow-2xl text-white font-bold text-sm flex items-center transition duration-300 transform hover:scale-[1.05] active:scale-[0.98]">
+        <span id="device-icon" class="text-xl mr-2"></span>
+        <span id="device-text"></span>
+    </button>
+    
+    <div id="toast-container" class="fixed top-4 right-4 z-[100] space-y-3"></div>
+    
+    <div id="discount-modal" class="fixed inset-0 bg-gray-900 bg-opacity-75 z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white p-6 rounded-xl shadow-2xl w-full max-w-md transform transition-all duration-300">
+            <div class="flex justify-between items-center border-b pb-3 mb-4 no-print">
+                <h3 class="text-xl font-bold text-gray-800">Registrar Gasto (Descuento)</h3>
+                <button onclick="closeDiscountModal()" class="text-gray-500 hover:text-gray-800 transition duration-150"><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg></button>
+            </div>
+            <form onsubmit="event.preventDefault(); handleDiscountSubmit();">
+                <p class="text-sm text-gray-600 mb-4">Se descontará de la Ganancia Neta actual.</p>
+                <div class="mb-4 input-group">
+                    <input type="number" id="discount-amount" 
+                           class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-yellow-500 focus:ring-yellow-500 p-2 border text-lg font-bold transition-all duration-200" 
+                           placeholder=" " min="0.01" step="any" required>
+                    <label for="discount-amount" class="block text-sm font-medium text-gray-700">Monto ($)</label>
+                </div>
+                <div class="mb-6 input-group">
+                    <input type="text" id="discount-reason" 
+                           class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-yellow-500 focus:ring-yellow-500 p-2 border transition-all duration-200" 
+                           placeholder=" " required>
+                    <label for="discount-reason" class="block text-sm font-medium text-gray-700">Razón</label>
+                </div>
+                <button type="submit" 
+                        class="w-full text-white py-3 rounded-lg font-semibold transition duration-150 shadow-lg shadow-yellow-300/50 hover:shadow-xl transform hover:scale-[1.01] active:scale-[0.98] bg-yellow-600 hover:bg-yellow-700 no-print">
+                    Registrar Gasto
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div id="closeout-detail-modal" class="fixed inset-0 bg-gray-900 bg-opacity-75 z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white p-6 rounded-xl shadow-2xl w-full max-w-4xl max-h-[90vh] overflow-y-auto transform transition-all duration-300">
+            <div class="flex justify-between items-center border-b pb-3 mb-4 no-print">
+                <h3 class="text-xl font-bold text-gray-800">Detalles del Período Cerrado</h3>
+                <button onclick="closeCloseoutDetailModal()" class="text-gray-500 hover:text-gray-800 transition duration-150"><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg></button>
+            </div>
+            <div id="closeout-detail-content">
+                </div>
+            <div class="mt-4 pt-4 border-t text-right no-print">
+                 <button onclick="closeCloseoutDetailModal()" class="py-2 px-4 rounded-lg font-semibold transition duration-150 bg-gray-200 hover:bg-gray-300 text-gray-700">Cerrar</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="ticket-modal" class="fixed inset-0 bg-gray-900 bg-opacity-75 z-[60] flex items-center justify-center p-4 hidden">
+        <div id="ticket-modal-content" class="bg-white p-6 rounded-xl shadow-2xl w-full max-w-md transform transition-all duration-300 relative">
+            <div class="flex justify-between items-center border-b pb-3 mb-4 no-print">
+                <h3 class="text-xl font-bold text-gray-800">Ticket de Venta</h3>
+                <button onclick="closeTicketModal()" class="text-gray-500 hover:text-gray-800 transition duration-150"><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg></button>
+            </div>
+            
+            <div id="ticket-content" class="max-h-[60vh] overflow-y-auto">
+                </div>
+            
+            <div class="mt-6 pt-4 border-t flex justify-end space-x-3 no-print">
+                <button onclick="closeTicketModal()" class="py-2 px-4 rounded-lg font-semibold transition duration-150 bg-gray-200 hover:bg-gray-300 text-gray-700">Cerrar</button>
+                <button onclick="printTicket()" class="py-2 px-4 rounded-lg font-semibold transition duration-150 text-white" style="background-color: var(--success-color);">
+                    Imprimir Ticket
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // --- CONFIGURACIÓN Y PERSISTENCIA (NAVIDAD VIP) ---
+        let APP_NAME = localStorage.getItem('appName') || 'SmartControl';
+        let ADMIN_PASSWORD = localStorage.getItem('adminPassword') || '2468'; 
+        let PRIMARY_COLOR = localStorage.getItem('primaryColor') || '#B22222'; 
+        let PRIMARY_COLOR_DARK = localStorage.getItem('primaryColorDark') || '#8B0000'; 
+        
+        let companiesData = JSON.parse(localStorage.getItem('companiesData')) || ["Telcel", "Movistar", "AT&T"]; 
+        let fixedAmounts = JSON.parse(localStorage.getItem('fixedAmounts')) || [10.00, 20.00, 50.00, 100.00, 200.00]; 
+        let fixedCommissions = JSON.parse(localStorage.getItem('fixedCommissions')) || [3.00, 5.00, 10.00];
+        let salesData = JSON.parse(localStorage.getItem('salesData')) || []; 
+        let expensesData = JSON.parse(localStorage.getItem('expensesData')) || []; 
+        let closeoutDates = JSON.parse(localStorage.getItem('closeoutDates')) || [new Date(0).toISOString()];
+
+        let nextSaleId = salesData.length > 0 ? Math.max(...salesData.map(s => s.id)) + 1 : 1; 
+        let nextExpenseId = expensesData.length > 0 ? Math.max(...expensesData.map(e => e.id)) + 1 : 1; 
+        let chartInstance = null; 
+        let reportState = { currentReportType: 'comisiones', currentPeriod: 'week', chartViewType: 'line' };
+        let previousNetGain = 0.00; 
+
+        const navItems = document.querySelectorAll('.nav-link');
+        const mainContent = document.getElementById('main-content');
+        
+        const saveAllData = () => {
+            localStorage.setItem('salesData', JSON.stringify(salesData));
+            localStorage.setItem('expensesData', JSON.stringify(expensesData));
+            localStorage.setItem('companiesData', JSON.stringify(companiesData));
+            localStorage.setItem('fixedAmounts', JSON.stringify(fixedAmounts));
+            localStorage.setItem('fixedCommissions', JSON.stringify(fixedCommissions));
+            localStorage.setItem('closeoutDates', JSON.stringify(closeoutDates));
+        };
+        
+        // --- SONIDOS (V3.0 - MOTOR AUDIO PREMIUM) ---
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        const playSound = (type) => {
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const now = audioCtx.currentTime;
+
+            const createOscillator = (freq, type, startTime, duration, vol = 0.1) => {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, startTime);
+                
+                gain.gain.setValueAtTime(0, startTime);
+                gain.gain.linearRampToValueAtTime(vol, startTime + 0.01); 
+                gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration); 
+                
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(startTime);
+                osc.stop(startTime + duration);
+            };
+
+            if (type === 'success') {
+                createOscillator(783.99, 'sine', now, 0.4, 0.1);
+                createOscillator(1046.50, 'sine', now + 0.1, 0.4, 0.1);
+                createOscillator(1318.51, 'sine', now + 0.2, 0.5, 0.08);
+
+            } else if (type === 'click') {
+                createOscillator(800, 'sine', now, 0.05, 0.05);
+                
+            } else if (type === 'delete') {
+                createOscillator(150, 'sawtooth', now, 0.2, 0.1);
+                createOscillator(100, 'square', now + 0.05, 0.2, 0.1);
+
+            } else if (type === 'error') {
+                createOscillator(150, 'triangle', now, 0.3, 0.2);
+                createOscillator(140, 'sawtooth', now, 0.3, 0.1);
+            }
+        };
+        window.playSound = playSound;
+
+        // --- ANIMACIÓN DE NÚMEROS ---
+        const parseVal = (str) => parseFloat(String(str).replace('$', '').replace(',', '')) || 0;
+        
+        const animateValue = (obj, start, end, duration, isCurrency = true) => {
+            obj.classList.add('metric-rising'); 
+            
+            let startTimestamp = null;
+            const step = (timestamp) => {
+                if (!startTimestamp) startTimestamp = timestamp;
+                const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+                const easeOutProgress = 1 - Math.pow(1 - progress, 3); 
+                
+                const currentVal = start + (end - start) * easeOutProgress;
+                
+                if (isCurrency) {
+                    obj.innerHTML = '$' + currentVal.toFixed(2);
+                } else {
+                    obj.innerHTML = Math.floor(currentVal);
+                }
+
+                if (progress < 1) {
+                    window.requestAnimationFrame(step);
+                } else {
+                    if (isCurrency) obj.innerHTML = '$' + end.toFixed(2);
+                    else obj.innerHTML = Math.floor(end);
+                    obj.classList.remove('metric-rising'); 
+                }
+            };
+            window.requestAnimationFrame(step);
+        };
+        window.animateValue = animateValue;
+
+
+        // --- UTILIDADES ---
+        const updateTheme = () => {
+            document.documentElement.style.setProperty('--primary-color', PRIMARY_COLOR);
+            document.documentElement.style.setProperty('--primary-color-dark', PRIMARY_COLOR_DARK);
+            document.documentElement.style.setProperty('--success-color', '#006400');
+            document.documentElement.style.setProperty('--gold-accent', '#FFD700');
+        };
+        
+        const updateTitle = () => {
+            document.title = APP_NAME + ' - Gestor de Recargas';
+            const header = document.getElementById('app-header');
+            if (header) header.textContent = APP_NAME;
+            const splashName = document.getElementById('splash-app-name');
+            if (splashName) splashName.textContent = APP_NAME;
+        };
+        
+        const showToast = (message, type = 'info') => {
+            let bgColor, borderColor, iconHtml;
+
+            if (type === 'success') {
+                bgColor = 'bg-green-600'; 
+                borderColor = 'border-green-800';
+                iconHtml = '<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>';
+            } else if (type === 'error') {
+                bgColor = 'bg-red-600'; 
+                borderColor = 'border-red-800';
+                iconHtml = '<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>';
+            } else { 
+                bgColor = 'bg-blue-600'; 
+                borderColor = 'border-blue-800';
+                iconHtml = '<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>';
+            }
+
+            const toastHtml = `
+                <div class="toast-item ${bgColor} text-white p-4 rounded-lg shadow-xl border-l-4 ${borderColor} opacity-0 transition-opacity duration-300 ease-out flex items-center space-x-3">
+                    <div class="flex-shrink-0">${iconHtml}</div>
+                    <p class="font-medium">${message}</p>
+                </div>
+            `;
+
+            const container = document.getElementById('toast-container');
+            container.insertAdjacentHTML('beforeend', toastHtml);
+
+            const toast = container.lastElementChild;
+            setTimeout(() => {
+                toast.classList.remove('opacity-0'); 
+            }, 10);
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0'); 
+                toast.addEventListener('transitionend', () => toast.remove()); 
+            }, 4000); 
+        };
+        window.showToast = showToast;
+        
+        const formatDate = (date) => {
+            return new Date(date).toLocaleDateString('es-MX', {
+                year: 'numeric', month: '2-digit', day: '2-digit',
+                hour: '2-digit', minute: '2-digit'
+            }).replace(',', ' ');
+        };
+
+        const formatTime = (date) => { 
+            return new Date(date).toLocaleTimeString('es-MX', {
+                hour: '2-digit', minute: '2-digit', hour12: true
+            }); 
+        };
+        window.formatTime = formatTime;
+
+        const formatDateRange = (startDate, endDate) => {
+            const options = { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' };
+            const startStr = new Intl.DateTimeFormat('es-MX', options).format(startDate);
+            
+            if (startDate.getTime() === 0) return `Inicio - ${new Intl.DateTimeFormat('es-MX', options).format(endDate)}`;
+            if (endDate.getTime() > new Date().getTime() - 60000) return `${startStr} - **(Período Actual)**`;
+            return `${startStr} - ${new Intl.DateTimeFormat('es-MX', options).format(endDate)}`;
+        };
+
+        // --- FUNCIÓN DE TICKET (USA MODAL) ---
+        const showSaleTicket = (saleId) => {
+            playSound('click');
+            const sale = salesData.find(s => s.id === parseInt(saleId));
+            if (!sale) {
+                showToast('Error: No se encontró la venta.', 'error');
+                return;
+            }
+
+            const ticketHtml = `
+                <h2>${APP_NAME}</h2>
+                <p class="footer" style="font-size: 14px; color: #333;">TICKET DE COMPRA</p>
+                <hr style="border: 0; border-top: 1px dashed #ccc; margin: 10px 0;">
+                <div class="item">
+                    <span>Ticket ID:</span>
+                    <strong>#${sale.id}</strong>
+                </div>
+                <div class="item">
+                    <span>Fecha:</span>
+                    <strong>${formatDate(sale.date)}</strong>
+                </div>
+                <div class="item">
+                    <span>Compañía:</span>
+                    <strong>${sale.compania}</strong>
+                </div>
+                <div class="item">
+                    <span>Estado:</span>
+                    <strong style="color: var(--success-color);">PAGADA</strong>
+                </div>
+                <div class="total">
+                    <span>TOTAL:</span>
+                    <strong>$${sale.monto}</strong>
+                </div>
+                <p class="footer" style="font-size: 14px;">¡Gracias por su compra!<br>¡Felices Fiestas! 🎄</p>
+            `;
+            
+            document.getElementById('ticket-content').innerHTML = ticketHtml;
+            document.getElementById('ticket-modal').classList.remove('hidden');
+        };
+        window.showSaleTicket = showSaleTicket; 
+
+        // --- FUNCIONES PARA CERRAR MODAL Y IMPRIMIR ---
+        const closeTicketModal = () => {
+            document.getElementById('ticket-modal').classList.add('hidden');
+            document.getElementById('ticket-content').innerHTML = '';
+        };
+        window.closeTicketModal = closeTicketModal;
+
+        const printTicket = () => {
+            playSound('click');
+            window.print();
+        };
+        window.printTicket = printTicket;
+
+
+        // --- SEGURIDAD ---
+        const checkPassword = () => {
+            const input = document.getElementById('password-input');
+            const errorElement = document.getElementById('password-error');
+            const gate = document.getElementById('password-gate');
+            const appContent = document.getElementById('app-content');
+            
+            if (input.value.length !== 4 && input.value !== ADMIN_PASSWORD) return;
+            
+            if (input.value === ADMIN_PASSWORD) {
+                playSound('success'); 
+                gate.classList.add('opacity-0'); 
+                
+                setTimeout(() => {
+                    gate.classList.add('hidden'); 
+                    const splash = document.getElementById('splash-screen');
+                    splash.classList.remove('hidden'); 
+                    
+                    setTimeout(() => {
+                        splash.classList.add('splash-exit');
+                        
+                        setTimeout(() => {
+                            splash.classList.add('hidden');
+                            appContent.classList.remove('hidden'); 
+                            
+                            requestAnimationFrame(() => {
+                                appContent.classList.remove('opacity-0');
+                            });
+                            
+                            updateTheme(); 
+                            updateTitle(); 
+                            loadSection('inicio'); 
+                        }, 800); 
+                        
+                    }, 2000); 
+                }, 500); 
+            } else {
+                playSound('error'); 
+                errorElement.classList.remove('hidden');
+                input.classList.add('border-red-500', 'ring-2', 'ring-red-500'); 
+                setTimeout(() => input.classList.remove('border-red-500', 'ring-2', 'ring-red-500'), 500); 
+                
+                input.value = ''; 
+                input.focus(); 
+                setTimeout(() => errorElement.classList.add('hidden'), 3000);
+                showToast('Contraseña incorrecta. Inténtalo de nuevo.', 'error'); 
+            }
+        };
+        window.checkPassword = checkPassword;
+        
+        // --- MODAL CONFIRMACIÓN ---
+        const closeCustomConfirmModal = () => {
+            document.getElementById('custom-confirm-modal').classList.add('hidden');
+            const actionBtn = document.getElementById('confirm-modal-action-btn');
+            actionBtn.onclick = null; 
+        };
+
+        const showCustomConfirmModal = (title, message, actionCallback) => {
+            document.getElementById('confirm-modal-title').textContent = title;
+            document.getElementById('confirm-modal-message').textContent = message;
+            
+            const actionBtn = document.getElementById('confirm-modal-action-btn');
+            actionBtn.onclick = () => {
+                actionCallback();
+                closeCustomConfirmModal();
+            };
+            
+            document.getElementById('custom-confirm-modal').classList.remove('hidden');
+        };
+        window.showCustomConfirmModal = showCustomConfirmModal;
+        window.closeCustomConfirmModal = closeCustomConfirmModal;
+
+
+        // --- CORTE DE CAJA ---
+        const performCloseout = () => {
+            playSound('click');
+            
+            showCustomConfirmModal(
+                'Confirmar Corte de Caja',
+                '¿Está seguro de realizar el Corte de Caja? Esto cerrará el período actual y reiniciará las métricas de Ganancia Neta y Gastos.',
+                () => {
+                    const now = new Date();
+                    const lastTime = new Date(closeoutDates[closeoutDates.length - 1]);
+                    if (now.getTime() - lastTime.getTime() < 5000) {
+                        showToast('Error: Ya se realizó un corte de caja muy recientemente.', 'error'); 
+                        return;
+                    }
+                    
+                    closeoutDates.push(now.toISOString());
+                    if (closeoutDates.length > 15) closeoutDates = closeoutDates.slice(-15);
+                    saveAllData(); 
+                    playSound('success');
+                    showToast('Corte de Caja realizado. ¡Feliz Navidad!', 'success'); 
+                    
+                    previousNetGain = 0.00; 
+
+                    if (document.querySelector('.nav-link.active')?.id === 'nav-inicio') {
+                        updateMetricsDashboard();
+                    } else {
+                        loadSection('reportes');
+                    }
+                }
+            );
+        };
+        window.performCloseout = performCloseout;
+
+        // --- REPORTES / AGREGACIÓN ---
+        const getGroupKey = (date, period) => {
+            const d = new Date(date);
+            const year = d.getFullYear();
+            const month = d.getMonth() + 1;
+            const day = d.getDate();
+            const hour = d.getHours();
+            
+            if (period === 'hour') return `${String(hour).padStart(2, '0')}:00`; 
+            if (period === 'day') return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`; 
+            if (period === 'month') return `${year}-${String(month).padStart(2, '0')}`; 
+            return 'unknown';
+        };
+        
+        const filterToCurrentPeriod = (data) => {
+            if (closeoutDates.length <= 1) return data; 
+            const lastCloseoutDate = new Date(closeoutDates[closeoutDates.length - 1]);
+            return data.filter(item => new Date(item.date) > lastCloseoutDate);
+        };
+
+        const aggregateData = (data, period, keyToSum) => {
+            const aggregated = {};
+            const paidSales = data.filter(sale => sale.pagada === true);
+            let filteredSales = paidSales;
+            const now = new Date();
+
+            if (period === 'hour') {
+                const twentyFourHoursAgo = new Date(now.getTime() - 24 * 60 * 60 * 1000);
+                filteredSales = paidSales.filter(sale => new Date(sale.date) >= twentyFourHoursAgo);
+            } else if (period === 'day') {
+                const sevenDaysAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+                filteredSales = paidSales.filter(sale => new Date(sale.date) >= sevenDaysAgo);
+            } else if (period === 'month') {
+                const twelveMonthsAgo = new Date();
+                twelveMonthsAgo.setMonth(twelveMonthsAgo.getMonth() - 11);
+                twelveMonthsAgo.setDate(1); 
+                filteredSales = paidSales.filter(sale => new Date(sale.date) >= twelveMonthsAgo);
+            } else if (period === 'week') { 
+                const relevantCloseoutDates = closeoutDates.slice(-5);
+                if (relevantCloseoutDates.length < 2) {
+                    if (paidSales.length > 0) {
+                        const start = new Date(closeoutDates[0]);
+                        const key = `${start.toISOString()}|${now.toISOString()}`;
+                        aggregated[key] = { total: 0, startDate: start, endDate: now };
+                        paidSales.forEach(sale => aggregated[key].total += parseFloat(sale[keyToSum]));
+                        return Object.keys(aggregated).map(key => ({ 
+                            period: formatDateRange(aggregated[key].startDate, aggregated[key].endDate), 
+                            total: parseFloat(aggregated[key].total.toFixed(2)), 
+                            startDate: aggregated[key].startDate 
+                        })).sort((a, b) => a.startDate - b.startDate);
+                    }
+                    return []; 
+                }
+                
+                for (let i = 0; i < relevantCloseoutDates.length - 1; i++) {
+                    const start = new Date(relevantCloseoutDates[i]);
+                    const end = new Date(relevantCloseoutDates[i + 1]);
+                    const key = `${start.toISOString()}|${end.toISOString()}`;
+                    aggregated[key] = { total: 0, startDate: start, endDate: end };
+                }
+
+                const lastCloseout = new Date(relevantCloseoutDates[relevantCloseoutDates.length - 1]);
+                const currentPeriodKey = `${lastCloseout.toISOString()}|${now.toISOString()}`;
+                aggregated[currentPeriodKey] = { total: 0, startDate: lastCloseout, endDate: now };
+
+                paidSales.forEach(sale => {
+                    const saleDate = new Date(sale.date);
+                    let foundPeriod = false;
+
+                    for (let i = 0; i < relevantCloseoutDates.length - 1; i++) {
+                        const start = new Date(relevantCloseoutDates[i]);
+                        const end = new Date(relevantCloseoutDates[i + 1]);
+                        if (saleDate >= start && saleDate < end) {
+                            const key = `${start.toISOString()}|${end.toISOString()}`;
+                            aggregated[key].total += parseFloat(sale[keyToSum]);
+                            foundPeriod = true;
+                            break;
+                        }
+                    }
+
+                    if (!foundPeriod) {
+                        if (saleDate >= lastCloseout) {
+                            aggregated[currentPeriodKey].total += parseFloat(sale[keyToSum]);
+                        }
+                    }
+                });
+
+                return Object.keys(aggregated).map(key => ({ 
+                    period: formatDateRange(aggregated[key].startDate, aggregated[key].endDate), 
+                    total: parseFloat(aggregated[key].total.toFixed(2)), 
+                    startDate: aggregated[key].startDate 
+                })).filter(item => item.total > 0).sort((a, b) => a.startDate - b.startDate);
+            }
+            
+            filteredSales.forEach(sale => {
+                const key = getGroupKey(sale.date, period);
+                if (!aggregated[key]) aggregated[key] = 0;
+                aggregated[key] += parseFloat(sale[keyToSum]);
+            });
+
+            return Object.keys(aggregated).map(key => ({ period: key, total: parseFloat(aggregated[key].toFixed(2)) })).sort((a, b) => a.period.localeCompare(b.period));
+        };
+        
+        const calculateKeyMetrics = (sales = salesData, expenses = expensesData, dates = closeoutDates) => {
+            const filterData = (data) => {
+                if (dates.length <= 1) return data;
+                const lastCloseoutDate = new Date(dates[dates.length - 1]);
+                return data.filter(item => new Date(item.date) > lastCloseoutDate);
+            };
+
+            const currentSales = filterData(sales);
+            const currentExpenses = filterData(expenses);
+            
+            const paidSales = currentSales.filter(sale => sale.pagada === true);
+            const pendingSales = currentSales.filter(sale => sale.pagada === false);
+
+            const totalTransactions = paidSales.length + pendingSales.length + currentExpenses.length;
+            
+            const totalGain = paidSales.reduce((sum, sale) => sum + parseFloat(sale.comision), 0);
+            const totalSales = paidSales.reduce((sum, sale) => sum + parseFloat(sale.monto), 0);
+            const totalExpenses = currentExpenses.reduce((sum, expense) => sum + parseFloat(expense.amount), 0);
+            
+            const netGain = totalGain - totalExpenses;
+
+            const avgGain = paidSales.length > 0 ? totalGain / paidSales.length : 0;
+            const avgSale = paidSales.length > 0 ? totalSales / paidSales.length : 0;
+
+            return {
+                totalGain: totalGain.toFixed(2),
+                totalSales: totalSales.toFixed(2),
+                totalTransactions: totalTransactions,
+                avgGain: avgGain.toFixed(2),
+                avgSale: avgSale.toFixed(2),
+                totalExpenses: totalExpenses.toFixed(2),
+                netGain: netGain.toFixed(2),
+                pendingSalesCount: pendingSales.length,
+                pendingSales: pendingSales,
+                lastCloseoutDate: dates.length > 0 ? new Date(dates[dates.length - 1]) : new Date(0)
+            };
+        };
+        window.calculateKeyMetrics = calculateKeyMetrics;
+
+
+        // --- LLUVIA DE DINERO (OPTIMIZADA V3.5 - Versión Navidad) ---
+        const triggerMoneyRain = () => {
+            const container = document.getElementById('money-rain-container');
+            container.classList.remove('hidden');
+            
+            for (let i = 0; i < 40; i++) {
+                const bill = document.createElement('span');
+                
+                const festiveIcons = ['🎁', '🎄', '🎅', '🌟', '🔔', '🦌', '🕯️'];
+                bill.innerHTML = festiveIcons[Math.floor(Math.random() * festiveIcons.length)];
+                
+                const size = Math.random() * 1.5 + 1.2; 
+                bill.style.fontSize = `${size}rem`;
+                
+                bill.style.left = `${Math.random() * 100}vw`;
+                
+                const duration = Math.random() * 3 + 2;
+                bill.style.animationDuration = `${duration}s`;
+                bill.style.animationDelay = `${Math.random() * 2}s`;
+                
+                bill.style.animationName = 'fall';
+                bill.style.animationTimingFunction = 'linear';
+                bill.style.animationFillMode = 'forwards';
+                
+                const drift = `${Math.random() * 300 - 150}px`; 
+                const rotation = `${Math.random() * 720 - 360}deg`;
+                
+                bill.style.setProperty('--drift', drift);
+                bill.style.setProperty('--r', rotation);
+                
+                bill.onanimationend = () => {
+                    bill.remove();
+                    if (container.children.length === 0) {
+                        container.classList.add('hidden');
+                    }
+                };
+                
+                container.appendChild(bill);
+            }
+        };
+        window.triggerMoneyRain = triggerMoneyRain;
+
+        // --- CRUD ---
+        const validateInput = (input) => {
+            if (!input.checkValidity()) {
+                input.classList.add('border-red-500', 'ring-2', 'ring-red-500');
+                setTimeout(() => input.classList.remove('border-red-500', 'ring-2', 'ring-red-500'), 1000);
+                return false;
+            }
+            return true;
+        };
+
+        const handleNewSaleSubmit = () => {
+            playSound('click');
+            const montoInput = document.getElementById('monto');
+            const companiaInput = document.getElementById('compania');
+            const comisionInput = document.getElementById('comision');
+            const pagadaCheckbox = document.getElementById('pagada');
+            const personalUseCheckbox = document.getElementById('personal-use');
+            const pendienteNombreInput = document.getElementById('pendiente-nombre');
+            
+            let isValid = true;
+
+            if (!pagadaCheckbox.checked) {
+                if (!pendienteNombreInput.value.trim()) {
+                    showToast('Se requiere el nombre del cliente si la recarga es pendiente.', 'error');
+                    validateInput(pendienteNombreInput);
+                    isValid = false;
+                }
+            }
+
+            if (!personalUseCheckbox.checked) {
+                if (!validateInput(montoInput) || !validateInput(companiaInput) || !validateInput(comisionInput)) isValid = false;
+            } else {
+                if (!validateInput(montoInput) || !validateInput(companiaInput)) isValid = false;
+            }
+
+            if (!isValid) {
+                showToast('Por favor, rellena o corrige los campos obligatorios.', 'error');
+                return;
+            }
+            
+            let pendiente = '';
+            if (!pagadaCheckbox.checked) {
+                pendiente = pendienteNombreInput.value.trim();
+            }
+
+            const monto = parseFloat(montoInput.value);
+            const comision = personalUseCheckbox.checked ? 0.00 : parseFloat(comisionInput.value);
+
+            if (isNaN(monto) || monto <= 0) {
+                showToast('El monto es inválido.', 'error');
+                validateInput(montoInput);
+                return;
+            }
+            if (!personalUseCheckbox.checked && (isNaN(comision) || comision < 0)) {
+                showToast('La comisión es inválida.', 'error');
+                validateInput(comisionInput);
+                return;
+            }
+            
+            const newSale = {
+                id: nextSaleId++,
+                date: new Date().toISOString(),
+                monto: monto.toFixed(2),
+                compania: companiaInput.value,
+                comision: comision.toFixed(2),
+                pagada: pagadaCheckbox.checked,
+                personal: personalUseCheckbox.checked,
+                pendiente: pendiente,
+                type: 'sale'
+            };
+            
+            salesData.push(newSale);
+            saveAllData();
+            document.getElementById('new-sale-form').reset();
+            
+            if (newSale.pagada && newSale.comision > 0) {
+                playSound('success');
+                showToast(`Venta #${newSale.id} (Ganancia $${newSale.comision}) registrada con éxito.`, 'success');
+                triggerMoneyRain(); 
+            } else if (newSale.pagada && newSale.personal) {
+                 playSound('delete'); 
+                 showToast(`Recarga Personal #${newSale.id} registrada.`, 'info');
+            } else {
+                playSound('click');
+                showToast(`Venta Pendiente #${newSale.id} registrada a nombre de ${newSale.pendiente}.`, 'info');
+            }
+
+            updateMetricsDashboard();
+            togglePendingField(); 
+        };
+        window.handleNewSaleSubmit = handleNewSaleSubmit;
+
+
+        const handleDiscountSubmit = () => {
+            playSound('click');
+            const amountInput = document.getElementById('discount-amount');
+            const reasonInput = document.getElementById('discount-reason');
+            
+            let isValid = true;
+            if (!validateInput(amountInput) || !validateInput(reasonInput)) isValid = false;
+            if (!isValid) return;
+
+            const amount = parseFloat(amountInput.value);
+            const reason = reasonInput.value.trim();
+
+            if (isNaN(amount) || amount <= 0) {
+                showToast('El monto es inválido.', 'error');
+                validateInput(amountInput);
+                return;
+            }
+            
+            const newExpense = {
+                id: nextExpenseId++,
+                date: new Date().toISOString(),
+                amount: amount.toFixed(2),
+                reason: reason,
+                type: 'expense'
+            };
+            
+            expensesData.push(newExpense);
+            saveAllData();
+            closeDiscountModal();
+            playSound('delete');
+            showToast(`Gasto $${newExpense.amount} (${newExpense.reason}) registrado y descontado.`, 'error'); 
+
+            updateMetricsDashboard();
+        };
+        window.handleDiscountSubmit = handleDiscountSubmit;
+        window.openDiscountModal = () => document.getElementById('discount-modal').classList.remove('hidden');
+        window.closeDiscountModal = () => {
+            document.getElementById('discount-modal').classList.add('hidden');
+            const form = document.querySelector('#discount-modal form');
+            if (form) form.reset();
+        };
+
+        const markAsPaid = (saleId) => {
+            const idToUpdate = parseInt(saleId);
+            const saleIndex = salesData.findIndex(sale => sale.id === idToUpdate);
+            if (saleIndex > -1) {
+                salesData[saleIndex].date = new Date().toISOString();
+                salesData[saleIndex].pagada = true;
+                salesData[saleIndex].pendiente = '';
+                saveAllData();
+                showToast(`Venta #${idToUpdate} marcada como Pagada.`, 'success');
+                playSound('success');
+                triggerMoneyRain();
+                const currentSection = document.querySelector('.nav-link.active').id.replace('nav-', '');
+                if (currentSection === 'inicio') updateMetricsDashboard();
+                else loadSection(currentSection);
+            } else {
+                showToast('Error: Venta no encontrada.', 'error');
+                playSound('error');
+            }
+        };
+        window.markAsPaid = markAsPaid;
+
+        // --- ELIMINAR ---
+        const deleteSale = (saleId) => {
+            const idToDelete = parseInt(saleId);
+            showCustomConfirmModal(
+                'Confirmar Eliminación de Venta',
+                `¿Está seguro de eliminar la venta #${idToDelete}? Esta acción es irreversible.`,
+                () => {
+                    const row = document.querySelector(`#sale-row-${idToDelete}`);
+                    const executeDelete = () => {
+                        const initialLength = salesData.length;
+                        salesData = salesData.filter(sale => sale.id !== idToDelete);
+                        if (salesData.length < initialLength) {
+                            saveAllData();
+                            playSound('delete');
+                            showToast(`Venta #${idToDelete} eliminada.`, 'error'); 
+                            loadSection('historial');
+                        } else {
+                            showToast('Error: Venta no encontrada.', 'error');
+                            playSound('error');
+                        }
+                    };
+                    if (row) {
+                        row.classList.add('slide-out-active');
+                        row.addEventListener('animationend', executeDelete, { once: true });
+                    } else {
+                        executeDelete();
+                    }
+                }
+            );
+        };
+        window.deleteSale = deleteSale;
+        
+        const deleteExpense = (expenseId) => {
+            const idToDelete = parseInt(expenseId);
+            showCustomConfirmModal(
+                'Confirmar Eliminación de Gasto',
+                `¿Está seguro de eliminar el gasto #${idToDelete}? Esta acción es irreversible.`,
+                () => {
+                    const row = document.querySelector(`#expense-row-${idToDelete}`);
+                    const executeDelete = () => {
+                        const initialLength = expensesData.length;
+                        expensesData = expensesData.filter(expense => expense.id !== idToDelete);
+                        if (expensesData.length < initialLength) {
+                            saveAllData();
+                            playSound('delete');
+                            showToast(`Gasto #${idToDelete} eliminado.`, 'error'); 
+                            loadSection('historial');
+                        } else {
+                            showToast('Error: Gasto no encontrado.', 'error');
+                            playSound('error');
+                        }
+                    };
+                    if (row) {
+                        row.classList.add('slide-out-active');
+                        row.addEventListener('animationend', executeDelete, { once: true });
+                    } else {
+                        executeDelete();
+                    }
+                }
+            );
+        };
+        window.deleteExpense = deleteExpense;
+
+
+        // --- COMPAÑÍAS Y MONTOS ---
+        const addCompany = () => {
+            playSound('click');
+            const input = document.getElementById('new-company');
+            const company = input.value.trim();
+            if (company && !companiesData.map(c => c.toLowerCase()).includes(company.toLowerCase())) {
+                companiesData.push(company);
+                companiesData.sort();
+                saveAllData();
+                showToast('Compañía añadida.', 'success');
+                playSound('success');
+                input.value = '';
+                loadSection('companias');
+            } else if (company) {
+                showToast('La compañía ya existe.', 'error');
+            }
+        };
+        window.addCompany = addCompany;
+
+        const deleteCompany = (company) => {
+            showCustomConfirmModal(
+                'Eliminar Compañía',
+                `¿Está seguro de eliminar la compañía ${company}? Las ventas existentes se mantendrán.`,
+                () => {
+                    companiesData = companiesData.filter(c => c !== company);
+                    saveAllData();
+                    showToast(`Compañía ${company} eliminada.`, 'error'); 
+                    playSound('delete');
+                    loadSection('companias');
+                }
+            );
+        };
+        window.deleteCompany = deleteCompany;
+
+        const addAmount = () => {
+            playSound('click');
+            const input = document.getElementById('new-amount');
+            const amount = parseFloat(input.value);
+            if (!isNaN(amount) && amount > 0 && !fixedAmounts.includes(amount)) {
+                fixedAmounts.push(amount);
+                fixedAmounts.sort((a, b) => a - b);
+                saveAllData();
+                showToast('Monto añadido.', 'success');
+                playSound('success');
+                input.value = '';
+                loadSection('montocomisiones');
+            } else if (!isNaN(amount)) {
+                showToast('El monto ya existe o es inválido.', 'error');
+            }
+        };
+        window.addAmount = addAmount;
+
+        const deleteAmount = (amount) => {
+            showCustomConfirmModal(
+                'Eliminar Monto Fijo',
+                `¿Está seguro de eliminar el monto fijo $${amount}?`,
+                () => {
+                    fixedAmounts = fixedAmounts.filter(a => a !== amount);
+                    saveAllData();
+                    showToast(`Monto $${amount} eliminado.`, 'error'); 
+                    playSound('delete');
+                    loadSection('montocomisiones');
+                }
+            );
+        };
+        window.deleteAmount = deleteAmount;
+
+        const addCommission = () => {
+            playSound('click');
+            const input = document.getElementById('new-commission');
+            const commission = parseFloat(input.value);
+            if (!isNaN(commission) && commission >= 0 && !fixedCommissions.includes(commission)) {
+                fixedCommissions.push(commission);
+                fixedCommissions.sort((a, b) => a - b);
+                saveAllData();
+                showToast('Comisión añadida.', 'success');
+                playSound('success');
+                input.value = '';
+                loadSection('montocomisiones');
+            } else if (!isNaN(commission)) {
+                showToast('La comisión ya existe o es inválida.', 'error');
+            }
+        };
+        window.addCommission = addCommission;
+
+        const deleteCommission = (commission) => {
+            showCustomConfirmModal(
+                'Eliminar Comisión Fija',
+                `¿Está seguro de eliminar la comisión fija $${commission}?`,
+                () => {
+                    fixedCommissions = fixedCommissions.filter(c => c !== commission);
+                    saveAllData();
+                    showToast(`Comisión $${commission} eliminada.`, 'error'); 
+                    playSound('delete');
+                    loadSection('montocomisiones');
+                }
+            );
+        };
+        window.deleteCommission = deleteCommission;
+
+        // --- CONFIGURACIÓN ---
+        const saveAppSettings = () => {
+            const appNameInput = document.getElementById('app-name-input');
+            const passwordInput = document.getElementById('admin-password-input');
+            const colorInput = document.getElementById('primary-color-input');
+            const colorDarkInput = document.getElementById('primary-color-dark-input');
+
+            if (!appNameInput.value || !passwordInput.value || passwordInput.value.length !== 4) {
+                showToast('Verifica que el nombre y la contraseña (4 dígitos) sean válidos.', 'error');
+                return;
+            }
+
+            APP_NAME = appNameInput.value;
+            ADMIN_PASSWORD = passwordInput.value;
+            PRIMARY_COLOR = colorInput.value.toLowerCase();
+            PRIMARY_COLOR_DARK = colorDarkInput.value.toLowerCase();
+
+            localStorage.setItem('appName', APP_NAME);
+            localStorage.setItem('adminPassword', ADMIN_PASSWORD);
+            localStorage.setItem('primaryColor', PRIMARY_COLOR);
+            localStorage.setItem('primaryColorDark', PRIMARY_COLOR_DARK);
+
+            updateTheme();
+            updateTitle();
+            showToast('Configuración guardada y tema actualizado.', 'success');
+            playSound('success');
+            loadSection('configuracion');
+        };
+        window.saveAppSettings = saveAppSettings;
+
+        const togglePendingField = () => {
+            const pagada = document.getElementById('pagada');
+            const pagadaGroup = document.getElementById('pagada-group'); 
+            const pendingGroup = document.getElementById('pendiente-nombre-group');
+            const personalUse = document.getElementById('personal-use');
+            const comisionInput = document.getElementById('comision');
+            const comisionLabel = document.querySelector('label[for="comision"]');
+            const pendienteNombreInput = document.getElementById('pendiente-nombre'); 
+
+            if (!pagada || !pagadaGroup || !pendingGroup || !personalUse || !comisionInput || !pendienteNombreInput) {
+                return; 
+            }
+
+            if (pagada.checked) {
+                pendingGroup.classList.add('hidden');
+                pendienteNombreInput.value = ''; 
+                pendienteNombreInput.removeAttribute('required'); 
+            } else {
+                pendingGroup.classList.remove('hidden');
+                pendienteNombreInput.setAttribute('required', 'true'); 
+            }
+
+            if (personalUse.checked) {
+                comisionInput.value = '0.00';
+                comisionInput.setAttribute('disabled', 'true');
+                comisionInput.classList.add('bg-gray-100');
+                if (comisionLabel) comisionLabel.textContent = 'Comisión ($) (Uso Personal)';
+                
+                pagada.checked = true;
+                pagadaGroup.classList.add('opacity-50', 'pointer-events-none');
+                
+                pendingGroup.classList.add('hidden'); 
+                pendienteNombreInput.value = '';
+                pendienteNombreInput.removeAttribute('required'); 
+
+            } else {
+                comisionInput.value = '3.00'; 
+                comisionInput.removeAttribute('disabled');
+                comisionInput.classList.remove('bg-gray-100');
+                if (comisionLabel) comisionLabel.textContent = 'Comisión ($)';
+                pagadaGroup.classList.remove('opacity-50', 'pointer-events-none');
+            }
+
+            if (!personalUse.checked && !pagada.checked) {
+                 pendingGroup.classList.remove('hidden');
+                 pendienteNombreInput.setAttribute('required', 'true'); 
+            }
+        };
+        window.togglePendingField = togglePendingField;
+
+
+        // --- DASHBOARD RENDERING ---
+        const renderPendingAlert = (metrics) => {
+            const count = metrics.pendingSalesCount;
+            if (count === 0) {
+                return `
+                    <div class="p-4 mb-6 bg-green-100 border-l-4 border-green-500 text-green-700 rounded-lg shadow-sm flex items-center justify-between transition-all duration-300" style="background-color: #f0fff0; border-color: var(--success-color); color: #004d00;">
+                        <span class="font-medium flex items-center">
+                            <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg>
+                            ¡Todo al día! No hay recargas pendientes de cobro. 🎄
+                        </span>
+                    </div>
+                `;
+            } else {
+                return `
+                    <div class="p-4 mb-6 bg-yellow-100 border-l-4 border-yellow-500 text-yellow-800 rounded-lg shadow-sm flex items-center justify-between transition-all duration-300" style="background-color: #fffacd; border-color: var(--gold-accent); color: #b8860b;">
+                        <span class="font-bold flex items-center">
+                            <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M8.257 3.328a1 1 0 011.486 0l4.474 6.711a1 1 0 01-.743 1.637H4.526a1 1 0 01-.743-1.637l4.474-6.711zM10 13a1 1 0 100 2 1 1 0 000-2z" clip-rule="evenodd"></path></svg>
+                            ¡ATENCIÓN! 🎅 Tienes ${count} venta${count > 1 ? 's' : ''} pendiente${count > 1 ? 's' : ''} de cobro.
+                        </span>
+                        <a href="#" onclick="playSound('click'); loadSection('historial', {filter: 'pendiente'})" class="text-sm font-semibold underline hover:no-underline" style="color: #b8860b;">Revisar</a>
+                    </div>
+                `;
+            }
+        };
+
+        const renderMetricCard = (id, title, value, icon, colorClass, delay = 0) => {
+            const currentValue = document.getElementById(id) ? parseVal(document.getElementById(id).innerText) : 0;
+            return `
+                <div id="${title.toLowerCase().replace(/\s+/g, '-')}-card" class="bg-white p-6 rounded-xl shadow-lg transition-all duration-300 content-fade-in" style="animation-delay: ${delay}s;">
+                    <div class="flex items-center">
+                        <div class="p-3 rounded-full ${colorClass} bg-opacity-10 text-xl mr-4">${icon}</div>
+                        <p class="text-sm font-medium text-gray-500">${title}</p>
+                    </div>
+                    <p id="${id}" class="metric-value mt-3 text-3xl font-extrabold text-gray-900 transition-all duration-500">${value}</p>
+                </div>
+            `;
+        };
+
+        const renderReportesDashboard = (metrics) => {
+            const netGainColor = metrics.netGain < 0 ? 'text-red-600' : 'text-green-600';
+            const netGainBg = metrics.netGain < 0 ? 'bg-red-50 border-red-200' : 'bg-green-50 border-green-200';
+            const netGainValue = '$' + metrics.netGain;
+            
+            const iconRecargas = '🎁';
+            const iconGanancia = '🌟';
+            const iconGastos = '🕯️';
+            const iconNeta = '🎅';
+            const iconTransacciones = '🔔';
+            const iconPromedio = '🦌';
+
+            return `
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 gap-6">
+                ${renderMetricCard('metric-total-sales', 'Monto Total Recargas', '$' + metrics.totalSales, iconRecargas, 'text-indigo-600', 0.3)}
+                ${renderMetricCard('metric-total-gain', 'Ganancia Bruta', '$' + metrics.totalGain, iconGanancia, 'text-green-600', 0.4)}
+                ${renderMetricCard('metric-total-expenses', 'Gastos / Descuentos', '-$'+metrics.totalExpenses, iconGastos, 'text-yellow-600', 0.5)}
+
+                <div id="net-gain-card" class="p-6 rounded-xl shadow-lg border-l-4 ${netGainBg} transition-all duration-300 col-span-1 xl:col-span-1 content-fade-in" style="animation-delay: 0.6s;">
+                    <div class="flex items-center">
+                        <div class="p-3 rounded-full ${netGainColor} bg-opacity-10 text-xl mr-4">${iconNeta}</div>
+                        <p class="text-sm font-medium text-gray-500">GANANCIA NETA</p>
+                    </div>
+                    <p id="metric-net-gain" class="metric-value mt-3 text-3xl font-extrabold ${netGainColor} transition-all duration-500">${netGainValue}</p>
+                    <p class="text-xs text-gray-500 mt-1">Desde el corte del ${formatDate(metrics.lastCloseoutDate)}</p>
+                </div>
+                
+                ${renderMetricCard('metric-total-transactions', 'Total Transacciones', metrics.totalTransactions, iconTransacciones, 'text-blue-600', 0.7)}
+                ${renderMetricCard('metric-avg-sale', 'Promedio por Venta', '$' + metrics.avgSale, iconPromedio, 'text-purple-600', 0.8)}
+            </div>
+            <div class="mt-6 flex space-x-3 content-fade-in" style="animation-delay: 0.9s;">
+                <button onclick="openDiscountModal()" class="flex items-center px-5 py-3 bg-yellow-600 text-white rounded-lg text-base font-bold shadow-md hover:bg-yellow-700 active:scale-[0.98] transition duration-150"> <span class="text-lg mr-2">🕯️</span> Registrar Gasto </button>
+                <button onclick="performCloseout()" class="flex items-center px-5 py-3 text-white rounded-lg text-base font-bold shadow-md hover:opacity-90 active:scale-[0.98] transition duration-150 btn-premium-navidad" style="background-color: var(--primary-color);"> <span class="text-lg mr-2">🔔</span> Corte de Caja </button>
+            </div>
+            `;
+        };
+        window.renderReportesDashboard = renderReportesDashboard;
+        
+        const updateMetricsDashboard = () => {
+            const metricsContainer = document.getElementById('metrics-dashboard-container');
+            const alertContainer = document.getElementById('pending-alert-wrapper');
+            if (!metricsContainer || !alertContainer) {
+                return;
+            }
+
+            const newMetrics = calculateKeyMetrics();
+            const currentNetGain = parseFloat(newMetrics.netGain);
+            const netGainEl = document.getElementById('metric-net-gain');
+            const netGainCardEl = document.getElementById('net-gain-card');
+
+            if (netGainEl && netGainEl.innerText) {
+                const hasColorChanged = (previousNetGain < 0 && currentNetGain >= 0) || (previousNetGain >= 0 && currentNetGain < 0);
+                
+                if (netGainCardEl) {
+                    netGainCardEl.classList.remove('bg-red-50', 'border-red-200', 'bg-green-50', 'border-green-200');
+                    const netGainColorClass = currentNetGain < 0 ? 'bg-red-50 border-red-200' : 'bg-green-50 border-green-200';
+                    const netGainTextColor = currentNetGain < 0 ? 'text-red-800' : 'text-green-800';
+                    netGainCardEl.classList.add(...netGainColorClass.split(' '));
+                    
+                    document.querySelector('#net-gain-card .text-xl.mr-4').classList.remove('text-red-600', 'text-green-600');
+                    document.querySelector('#net-gain-card .text-xl.mr-4').classList.add(currentNetGain < 0 ? 'text-red-600' : 'text-green-600');
+                    
+                    netGainEl.classList.remove('text-red-800', 'text-green-800');
+                    netGainEl.classList.add(netGainTextColor);
+
+                    if (hasColorChanged) {
+                        netGainCardEl.classList.add('flipped-card');
+                        setTimeout(() => netGainCardEl.classList.remove('flipped-card'), 700);
+                    }
+                }
+                
+                animateValue(document.getElementById('metric-total-gain'), parseVal(document.getElementById('metric-total-gain').innerText), parseFloat(newMetrics.totalGain), 700);
+                animateValue(document.getElementById('metric-total-sales'), parseVal(document.getElementById('metric-total-sales').innerText), parseFloat(newMetrics.totalSales), 700);
+                animateValue(document.getElementById('metric-total-transactions'), parseVal(document.getElementById('metric-total-transactions').innerText), parseFloat(newMetrics.totalTransactions), 700, false);
+                animateValue(document.getElementById('metric-total-expenses'), parseVal(document.getElementById('metric-total-expenses').innerText), parseFloat(newMetrics.totalExpenses), 700);
+                animateValue(document.getElementById('metric-avg-sale'), parseVal(document.getElementById('metric-avg-sale').innerText), parseFloat(newMetrics.avgSale), 700);
+                animateValue(netGainEl, parseVal(netGainEl.innerText), currentNetGain, 700);
+
+            } else {
+                metricsContainer.innerHTML = renderReportesDashboard(newMetrics);
+            }
+
+            previousNetGain = currentNetGain;
+            
+            alertContainer.innerHTML = renderPendingAlert(newMetrics);
+        };
+        window.updateMetricsDashboard = updateMetricsDashboard;
+
+        // --- RENDER INICIO ---
+        const renderInicioSection = () => {
+            const metrics = calculateKeyMetrics();
+            const companyOptions = companiesData.map(c => `<option value="${c}">${c}</option>`).join('');
+            
+            const quickAmountButtons = fixedAmounts.map(amount => `
+                <button type="button" onclick="document.getElementById('monto').value = '${amount.toFixed(2)}'; document.getElementById('monto').focus(); playSound('click')" 
+                        class="px-3 py-1 bg-red-100 text-red-700 rounded-full text-sm font-bold border border-red-200 hover:bg-red-200 hover:scale-105 transition-transform active:scale-[0.95]"
+                        style="background-color: #ffe4e1; border-color: #f08080; color: #a52a2a;"> 
+                    $${amount} 
+                </button>
+            `).join('');
+
+            const quickCompanyButtons = companiesData.map(company => `
+                <button type="button" onclick="document.getElementById('compania').value = '${company}'; document.getElementById('compania').focus(); playSound('click')"
+                        class="px-3 py-1 bg-green-100 text-green-700 rounded-full text-sm font-bold border border-green-200 hover:bg-green-200 hover:scale-105 transition-transform active:scale-[0.95]"
+                        style="background-color: #f0fff0; border-color: #90ee90; color: #006400;">
+                    ${company}
+                </button>
+            `).join('');
+
+            const commissionDatalistOptions = fixedCommissions.map(c => `<option value="${c.toFixed(2)}">`).join('');
+            
+            return `
+                <h2 class="text-3xl font-bold mb-6 text-gray-800 content-fade-in">Registro Rápido de Recargas</h2>
+                
+                <div id="pending-alert-wrapper" class="content-fade-in" style="animation-delay: 0.1s;">
+                    ${renderPendingAlert(metrics)}
+                    </div>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                    <div class="lg:col-span-1 bg-white p-6 rounded-xl shadow-lg content-fade-in" style="animation-delay: 0.2s;">
+                        <h3 class="text-xl font-extrabold text-gray-800 mb-4 border-b pb-2" style="color: var(--primary-color-dark); font-size: 1.8rem; font-family: 'Great Vibes', cursive;">Nueva Venta / Recarga</h3>
+                        
+                        <form id="new-sale-form" onsubmit="event.preventDefault(); handleNewSaleSubmit();">
+                            
+                            <div class="mb-4">
+                                <label class="block text-xs font-semibold uppercase text-gray-500 mb-2">Compañías Rápidas:</label>
+                                <div class="flex flex-wrap gap-2">
+                                    ${quickCompanyButtons}
+                                </div>
+                            </div>
+                            
+                            <div class="mb-4">
+                                <label class="block text-xs font-semibold uppercase text-gray-500 mb-2">Montos Rápidos:</label>
+                                <div class="flex flex-wrap gap-2">
+                                    ${quickAmountButtons}
+                                </div>
+                            </div>
+                            <div class="mb-4 input-group">
+                                <input type="number" id="monto" 
+                                    class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-red-500 focus:ring-red-500 p-2 border text-lg font-bold transition-all duration-200" 
+                                    placeholder=" " min="0.01" step="any" required
+                                    style="--tw-ring-color: var(--primary-color); --tw-border-color: var(--primary-color);">
+                                <label for="monto" class="block text-sm font-medium text-gray-700">Monto de Recarga ($)</label>
+                            </div>
+
+                            <div class="mb-4 input-group">
+                                <select id="compania" 
+                                    class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-red-500 focus:ring-red-500 p-2 border transition-all duration-200" 
+                                    required
+                                    style="--tw-ring-color: var(--primary-color); --tw-border-color: var(--primary-color);">
+                                    <option value="" disabled selected>Selecciona compañía</option>
+                                    ${companyOptions}
+                                </select>
+                                <label for="compania" class="block text-sm font-medium text-gray-700">Compañía</label>
+                            </div>
+
+                            <div class="mb-4 input-group">
+                                <input type="number" id="comision" list="commission-options"
+                                    class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500 p-2 border transition-all duration-200" 
+                                    placeholder=" " min="0" step="any" required value="3.00"
+                                    style="--tw-ring-color: var(--success-color); --tw-border-color: var(--success-color);">
+                                <label for="comision" class="block text-sm font-medium text-gray-700">Comisión ($)</label>
+                                <datalist id="commission-options">
+                                    ${commissionDatalistOptions}
+                                </datalist>
+                            </div>
+                            
+                            <div class="grid grid-cols-2 gap-3 mb-4">
+                                <label for="pagada" id="pagada-group" class="flex items-center p-3 rounded-lg border border-gray-300 bg-white cursor-pointer hover:bg-gray-50 transition-colors">
+                                    <input id="pagada" type="checkbox" checked onchange="togglePendingField()"
+                                        class="h-4 w-4 text-green-600 border-gray-300 rounded focus:ring-green-500">
+                                    <span class="ml-2 block text-sm font-medium text-gray-700 select-none">Cobrada</span>
+                                </label>
+                                <label for="personal-use" class="flex items-center p-3 rounded-lg border border-gray-300 bg-white cursor-pointer hover:bg-gray-50 transition-colors">
+                                    <input id="personal-use" type="checkbox" onchange="togglePendingField()"
+                                        class="h-4 w-4 text-gray-500 border-gray-300 rounded focus:ring-gray-500">
+                                    <span class="ml-2 block text-sm font-medium text-gray-700 select-none">Uso Personal</span>
+                                </label>
+                            </div>
+
+                            <div id="pendiente-nombre-group" class="mb-6 input-group hidden">
+                                <input type="text" id="pendiente-nombre" 
+                                    class="mt-1 block w-full rounded-lg border-yellow-300 shadow-sm focus:border-yellow-500 focus:ring-yellow-500 p-2 border transition-all duration-200" 
+                                    placeholder=" "> <label for="pendiente-nombre" class="block text-sm font-medium text-yellow-700" style="color: #b8860b;">Nombre Cliente (Pendiente)</label>
+                            </div>
+
+                            <button type="submit" 
+                                class="w-full text-white py-3 rounded-lg font-semibold transition duration-150 shadow-lg hover:shadow-xl transform hover:scale-[1.01] active:scale-[0.98] btn-premium-navidad"
+                                style="background-color: var(--primary-color);">
+                                Registrar Recarga
+                            </button>
+                        </form>
+                    </div>
+
+                    <div id="metrics-dashboard-container" class="lg:col-span-2 content-fade-in" style="animation-delay: 0.3s;">
+                        ${renderReportesDashboard(metrics)}
+                    </div>
+                </div>
+            `;
+        };
+        window.renderInicioSection = renderInicioSection;
+
+
+        // --- REPORTES GRÁFICOS ---
+        const renderChart = (ctx, labels, dataValues, title, chartType) => {
+            if (chartInstance) {
+                chartInstance.destroy();
+            }
+
+            const color = reportState.currentReportType === 'comisiones' ? PRIMARY_COLOR : '#006400'; 
+            const gradient = ctx.createLinearGradient(0, 0, 0, 400);
+            gradient.addColorStop(0, color + '55'); 
+            gradient.addColorStop(1, color + '00'); 
+
+            chartInstance = new Chart(ctx, {
+                type: chartType,
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: title,
+                        data: dataValues,
+                        backgroundColor: chartType === 'bar' ? color : gradient,
+                        borderColor: color,
+                        borderWidth: chartType === 'line' ? 3 : 1,
+                        pointBackgroundColor: color,
+                        pointRadius: chartType === 'line' ? 4 : 0,
+                        fill: chartType === 'line' ? 'start' : false,
+                        tension: 0.4,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'top',
+                            labels: {
+                                usePointStyle: chartType === 'line',
+                                font: {
+                                    family: 'Inter'
+                                }
+                            }
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(30, 41, 59, 0.9)',
+                            titleFont: {
+                                family: 'Inter',
+                                size: 14
+                            },
+                            bodyFont: {
+                                family: 'Inter',
+                                size: 14
+                            },
+                            cornerRadius: 6,
+                            callbacks: {
+                                label: function(context) {
+                                    let label = context.dataset.label || '';
+                                    if (label) {
+                                        label += ': ';
+                                    }
+                                    if (context.parsed.y !== null) {
+                                        label += '$' + context.parsed.y.toFixed(2);
+                                    }
+                                    return label;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'Monto ($)',
+                                font: {
+                                    family: 'Inter',
+                                    weight: 'bold'
+                                }
+                            },
+                            grid: {
+                                color: 'rgba(203, 213, 225, 0.3)',
+                                borderDash: [5, 5],
+                            },
+                            ticks: {
+                                callback: function(value) {
+                                    return '$' + value.toFixed(2);
+                                },
+                                font: {
+                                    family: 'Inter'
+                                }
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false,
+                            },
+                            ticks: {
+                                font: {
+                                    family: 'Inter'
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        };
+
+        const updateReportChart = () => {
+            const chartCanvas = document.getElementById('report-chart');
+            if (!chartCanvas) return;
+            
+            const ctx = chartCanvas.getContext('2d');
+            const dataToAggregate = salesData.filter(s => s.pagada === true);
+            const keyToSum = reportState.currentReportType === 'comisiones' ? 'comision' : 'monto';
+            const aggregatedData = aggregateData(dataToAggregate, reportState.currentPeriod, keyToSum);
+
+            const labels = aggregatedData.map(d => d.period);
+            const dataValues = aggregatedData.map(d => d.total);
+            const title = reportState.currentReportType === 'comisiones' ? 'Ganancia por Comisión' : 'Monto Total de Recargas';
+            
+            document.querySelectorAll('.report-tab-btn').forEach(btn => {
+                btn.classList.remove('bg-red-600', 'text-white', 'bg-green-600', 'bg-gray-200', 'text-gray-700');
+                if (btn.style) btn.style.backgroundColor = '';
+
+                if (btn.dataset.type === reportState.currentReportType && btn.dataset.type) {
+                     const primary = reportState.currentReportType === 'comisiones' ? 'var(--primary-color)' : 'var(--success-color)';
+                     btn.style.backgroundColor = primary;
+                     btn.classList.add('text-white');
+                } else if (btn.dataset.period === reportState.currentPeriod && btn.dataset.period) {
+                     btn.style.backgroundColor = reportState.currentReportType === 'comisiones' ? 'var(--primary-color)' : 'var(--success-color)';
+                     btn.classList.add('text-white');
+                } else if (btn.dataset.view === reportState.chartViewType && btn.dataset.view) {
+                     btn.style.backgroundColor = reportState.currentReportType === 'comisiones' ? 'var(--primary-color)' : 'var(--success-color)';
+                     btn.classList.add('text-white');
+                } else {
+                    btn.classList.add('bg-gray-200', 'text-gray-700');
+                }
+            });
+
+            if (aggregatedData.length === 0) {
+                if (chartInstance) chartInstance.destroy();
+                chartCanvas.parentNode.innerHTML = '<p class="text-center text-gray-500 py-12">No hay datos suficientes para generar el reporte en este período.</p>';
+            } else {
+                 if (chartCanvas.tagName !== 'CANVAS') {
+                    const newCanvas = document.createElement('canvas');
+                    newCanvas.id = 'report-chart';
+                    chartCanvas.parentNode.innerHTML = '';
+                    chartCanvas.parentNode.appendChild(newCanvas);
+                    renderChart(newCanvas.getContext('2d'), labels, dataValues, title, reportState.chartViewType);
+                 } else {
+                    renderChart(ctx, labels, dataValues, title, reportState.chartViewType);
+                 }
+            }
+        };
+
+        const setReportFilter = (key, value) => {
+            playSound('click');
+            reportState[key] = value;
+            updateReportChart();
+        };
+        window.setReportFilter = setReportFilter;
+
+        const renderReportesSection = () => {
+            return `
+                <h2 class="text-3xl font-bold mb-6 text-gray-800 content-fade-in">Reportes Gráficos</h2>
+                <div class="bg-white p-6 rounded-xl shadow-lg content-fade-in" style="animation-delay: 0.1s;">
+                    <div class="flex flex-col md:flex-row justify-between items-center mb-6 space-y-4 md:space-y-0">
+                        <div class="flex space-x-2 flex-wrap justify-center">
+                            <button onclick="setReportFilter('currentReportType', 'comisiones')" data-type="comisiones" class="report-tab-btn text-white py-2 px-4 rounded-lg text-sm font-medium transition duration-150 shadow-md" style="background-color: var(--primary-color);">Comisiones</button>
+                            <button onclick="setReportFilter('currentReportType', 'ventas')" data-type="ventas" class="report-tab-btn bg-gray-200 text-gray-700 py-2 px-4 rounded-lg text-sm font-medium transition duration-150 shadow-md">Ventas</button>
+                        </div>
+                        <div class="flex space-x-2 flex-wrap justify-center">
+                            <button onclick="setReportFilter('currentPeriod', 'hour')" data-period="hour" class="report-tab-btn bg-gray-200 text-gray-700 py-2 px-4 rounded-lg text-sm transition duration-150">24 Horas</button>
+                            <button onclick="setReportFilter('currentPeriod', 'day')" data-period="day" class="report-tab-btn bg-gray-200 text-gray-700 py-2 px-4 rounded-lg text-sm transition duration-150">7 Días</button>
+                            <button onclick="setReportFilter('currentPeriod', 'week')" data-period="week" class="report-tab-btn text-white py-2 px-4 rounded-lg text-sm transition duration-150" style="background-color: var(--primary-color);">Períodos</button>
+                            <button onclick="setReportFilter('currentPeriod', 'month')" data-period="month" class="report-tab-btn bg-gray-200 text-gray-700 py-2 px-4 rounded-lg text-sm transition duration-150">12 Meses</button>
+                        </div>
+                        <div class="flex space-x-2 flex-wrap justify-center">
+                            <button onclick="setReportFilter('chartViewType', 'line')" data-view="line" class="report-tab-btn text-white py-2 px-4 rounded-lg text-sm transition duration-150" style="background-color: var(--primary-color);">Línea</button>
+                            <button onclick="setReportFilter('chartViewType', 'bar')" data-view="bar" class="report-tab-btn bg-gray-200 text-gray-700 py-2 px-4 rounded-lg text-sm transition duration-150">Barra</button>
+                        </div>
+                    </div>
+                    <div class="h-96">
+                        <canvas id="report-chart"></canvas>
+                    </div>
+                </div>
+            `;
+        };
+        window.renderReportesSection = renderReportesSection;
+
+        // --- HISTORIAL (CON TICKET INDIVIDUAL) ---
+        const renderHistorialSection = (options = {}) => {
+            
+            const closeoutSeparators = closeoutDates
+                .slice(1) 
+                .map(date => ({
+                    id: `closeout-${date}`,
+                    date: date,
+                    type: 'closeout_separator' 
+                }));
+
+            const allTransactions = [...salesData, ...expensesData, ...closeoutSeparators]
+                .sort((a, b) => new Date(b.date) - new Date(a.date));
+            
+            let filteredTransactions = allTransactions;
+            if (options.filter === 'pendiente') {
+                filteredTransactions = allTransactions.filter(t => t.type === 'sale' && t.pagada === false);
+            }
+
+            let tableContent = '';
+            let currentDay = null; 
+
+            filteredTransactions.forEach((item, index) => {
+                
+                if (!item || !item.date) {
+                    return; 
+                }
+
+                let itemDate;
+                try {
+                    itemDate = new Date(item.date);
+                    if (isNaN(itemDate.getTime())) {
+                        throw new Error('Fecha inválida');
+                    }
+                } catch (e) {
+                    return; 
+                }
+
+                if (item.type === 'closeout_separator') {
+                    tableContent += `
+                        <tr class="border-y-2" style="background-color: #e0f0ff; border-color: #b0d0ff;">
+                            <td colspan="7" class="px-6 py-3 text-center text-sm font-bold uppercase tracking-wider" style="color: #004080;">
+                                --- 🔔 CORTE DE CAJA REALIZADO ${formatDate(itemDate)} ---
+                            </td>
+                        </tr>
+                    `;
+                    currentDay = null; 
+                    return; 
+                }
+
+
+                const itemDay = itemDate.toDateString(); 
+
+                if (itemDay !== currentDay) {
+                    currentDay = itemDay;
+                    const friendlyDate = new Intl.DateTimeFormat('es-MX', { 
+                        dateStyle: 'full' 
+                    }).format(itemDate);
+
+                    tableContent += `
+                        <tr class="bg-gray-100 sticky top-0 z-10" style="background-color: var(--cream-bg);">
+                            <td colspan="7" class="px-6 py-2 text-sm font-bold text-gray-700 uppercase tracking-wider shadow-sm" style="color: var(--success-color);">
+                                ${friendlyDate}
+                            </td>
+                        </tr>
+                    `;
+                }
+                
+                if (item.type === 'sale') {
+                    const statusText = item.pagada ? (item.personal ? 'USO PERSONAL' : 'COBRADA') : 'PENDIENTE';
+                    const rowClass = item.pagada ? (item.personal ? 'bg-indigo-50 hover:bg-indigo-100' : 'bg-white hover:bg-gray-100') : 'bg-red-50 hover:bg-red-100';
+                    const statusColor = item.pagada ? (item.personal ? 'text-purple-600' : 'text-green-600') : 'text-yellow-600'; 
+                    
+                    let buttonHtml;
+                    if (item.pagada) {
+                        if (item.personal) {
+                            buttonHtml = `<button onclick="deleteSale(${item.id})" title="Eliminar" class="text-gray-400 hover:text-red-600 transition duration-150 p-1 rounded-full hover:bg-red-100 text-lg">🗑️</button>`;
+                        } else {
+                            buttonHtml = `
+                                <button onclick="showSaleTicket(${item.id})" title="Ver Ticket" class="text-gray-400 hover:text-green-600 transition duration-150 p-1 rounded-full hover:bg-green-100 text-lg">🎟️</button>
+                                <button onclick="deleteSale(${item.id})" title="Eliminar" class="text-gray-400 hover:text-red-600 transition duration-150 p-1 rounded-full hover:bg-red-100 text-lg">🗑️</button>
+                            `;
+                        }
+                    } else {
+                        buttonHtml = `<button onclick="markAsPaid(${item.id})" class="text-white text-xs font-bold py-1 px-3 rounded-full transition duration-150 active:scale-[0.95]" style="background-color: var(--success-color);">Cobrar</button>`;
+                    }
+                    
+                    tableContent += `
+                        <tr id="sale-row-${item.id}" class="${rowClass} border-b transition-all duration-300">
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-bold text-gray-700">${formatTime(itemDate)}</td> <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">Recarga #${item.id} (${item.pendiente || 'N/A'})</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${item.compania || 'N/A'}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 font-bold">$${item.monto}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-bold" style="color: var(--success-color);">$${item.comision}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm ${statusColor} font-semibold">${statusText}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium space-x-2">${buttonHtml}</td>
+                        </tr>
+                    `;
+                } else { 
+                    const expenseDeleteButton = `<button onclick="deleteExpense(${item.id})" class="text-gray-400 hover:text-red-600 transition duration-150 p-1 rounded-full hover:bg-red-200 text-lg">🗑️</button>`;
+                    tableContent += `
+                        <tr id="expense-row-${item.id}" class="bg-gray-100 hover:bg-gray-200 border-b transition-all duration-300">
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-bold text-gray-700">${formatTime(itemDate)}</td> <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">Gasto #${item.id}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 font-semibold italic" colspan="2">${item.reason}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-red-600 font-bold" style="color: var(--primary-color);">-$${item.amount}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-red-600 font-semibold" style="color: var(--primary-color);">GASTO</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">${expenseDeleteButton}</td>
+                        </tr>
+                    `;
+                }
+            });
+
+
+            return `
+                <h2 class="text-3xl font-bold mb-6 text-gray-800 content-fade-in">Historial de Transacciones (${allTransactions.length})</h2>
+                
+                <div class="bg-white rounded-xl shadow-lg mt-4 overflow-y-auto overflow-x-auto content-fade-in relative max-h-[75vh]" style="animation-delay: 0.1s;">
+                    
+                    <div class="mb-4 p-6 border-b flex flex-wrap gap-2 items-center">
+                        <button onclick="playSound('click'); loadSection('historial')" 
+                                class="py-2 px-4 rounded-lg text-sm font-medium transition duration-150 ${options.filter ? 'bg-gray-200 text-gray-700' : 'text-white shadow-md'}"
+                                style="background-color: ${!options.filter ? 'var(--primary-color)' : ''};">
+                            Todas
+                        </button>
+                        <button onclick="playSound('click'); loadSection('historial', {filter: 'pendiente'})" 
+                                class="py-2 px-4 rounded-lg text-sm font-medium transition duration-150 ${options.filter === 'pendiente' ? 'text-white shadow-md' : 'bg-gray-200 text-gray-700'}"
+                                style="background-color: ${options.filter === 'pendiente' ? 'var(--gold-accent)' : ''}; color: ${options.filter === 'pendiente' ? '#333' : ''};">
+                            Pendientes (${salesData.filter(s => s.pagada === false).length})
+                        </button>
+                    </div>
+                    
+                    <table class="min-w-full divide-y divide-gray-200">
+                        <thead class="bg-gray-50 sticky top-0 z-20">
+                            <tr>
+                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Hora</th> <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Descripción</th>
+                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Compañía</th>
+                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Monto ($)</th>
+                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Comisión/Gasto ($)</th>
+                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Estado/Tipo</th>
+                                <th scope="col" class="relative px-6 py-3">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody class="bg-white divide-y divide-gray-200">
+                            ${tableContent || `<tr><td colspan="7" class="px-6 py-4 text-center text-gray-500">No hay transacciones registradas.</td></tr>`}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        };
+        window.renderHistorialSection = renderHistorialSection;
+        
+        // --- HISTORIAL DE REPORTES ---
+        const renderCloseoutDetail = (closeoutIndex) => {
+            const endDate = new Date(closeoutDates[closeoutIndex]);
+            const startDate = new Date(closeoutDates[closeoutIndex - 1] || new Date(0));
+
+            const periodSales = salesData.filter(sale => {
+                const saleDate = new Date(sale.date);
+                return saleDate >= startDate && saleDate < endDate;
+            });
+
+            const periodExpenses = expensesData.filter(expense => {
+                const expenseDate = new Date(expense.date);
+                return expenseDate >= startDate && expenseDate < endDate;
+            });
+            
+            const periodMetrics = calculateKeyMetrics(periodSales, periodExpenses, [startDate.toISOString(), endDate.toISOString()]);
+            const combinedHistory = [...periodSales.map(s => ({...s, time: new Date(s.date).getTime()})), ...periodExpenses.map(e => ({...e, time: new Date(e.date).getTime()}))].sort((a, b) => b.time - a.time);
+            
+            const netGain = parseFloat(periodMetrics.netGain);
+            const netGainColor = netGain < 0 ? 'text-red-700' : 'text-green-700';
+
+            const transactionsHtml = combinedHistory.map(item => {
+                if (item.type === 'sale') {
+                    const statusText = item.pagada ? (item.personal ? 'PERSONAL' : 'COBRADA') : 'PENDIENTE';
+                    const statusColor = item.pagada ? (item.personal ? 'text-purple-600' : 'text-green-600') : 'text-yellow-600';
+                    return `
+                        <tr class="bg-white hover:bg-gray-50">
+                            <td class="px-4 py-3 whitespace-nowrap text-xs font-medium text-gray-900">${formatDate(item.date)}</td>
+                            <td class="px-4 py-3 whitespace-nowrap text-xs text-gray-500">Recarga #${item.id} (${item.pendiente || item.compania})</td>
+                            <td class="px-4 py-3 whitespace-nowrap text-xs text-gray-900 font-bold">$${item.monto}</td>
+                            <td class="px-4 py-3 whitespace-nowrap text-xs text-green-600 font-bold" style="color: var(--success-color);">$${item.comision}</td>
+                            <td class="px-4 py-3 whitespace-nowrap text-xs ${statusColor} font-semibold">${statusText}</td>
+                        </tr>
+                    `;
+                } else {
+                    return `
+                        <tr class="bg-gray-50 hover:bg-gray-100">
+                            <td class="px-4 py-3 whitespace-nowrap text-xs font-medium text-gray-900">${formatDate(item.date)}</td>
+                            <td class="px-4 py-3 whitespace-nowrap text-xs text-gray-500 font-semibold italic" colspan="2">${item.reason}</td>
+                            <td class="px-4 py-3 whitespace-nowrap text-xs text-red-600 font-bold" style="color: var(--primary-color);">-$${item.amount}</td>
+                            <td class="px-4 py-3 whitespace-nowrap text-xs text-red-600 font-semibold" style="color: var(--primary-color);">GASTO</td>
+                        </tr>
+                    `;
+                }
+            }).join('');
+
+            const contentHtml = `
+                <div class="grid grid-cols-2 gap-4 mb-6 text-sm">
+                    <div class="p-3 bg-indigo-50 rounded-lg">
+                        <p class="font-medium text-indigo-700">Período:</p>
+                        <p class="text-gray-700">${formatDateRange(startDate, endDate)}</p>
+                    </div>
+                    <div class="p-3 bg-gray-100 rounded-lg">
+                        <p class="font-medium text-gray-700">Transacciones Totales:</p>
+                        <p class="text-gray-800 font-bold">${combinedHistory.length}</p>
+                    </div>
+                    <div class="p-3 bg-green-100 rounded-lg" style="background-color: #f0fff0;">
+                        <p class="font-medium text-green-700" style="color: var(--success-color);">Ganancia Bruta (Comisiones):</p>
+                        <p class="text-green-800 font-bold text-lg" style="color: var(--success-color);">$${periodMetrics.totalGain}</p>
+                    </div>
+                    <div class="p-3 bg-red-100 rounded-lg" style="background-color: #fff0f0;">
+                        <p class="font-medium text-red-700" style="color: var(--primary-color);">Gastos Registrados:</p>
+                        <p class="text-red-800 font-bold text-lg" style="color: var(--primary-color);">-$${periodMetrics.totalExpenses}</p>
+                    </div>
+                    <div class="col-span-2 p-4 rounded-lg shadow-md ${netGain < 0 ? 'bg-red-50' : 'bg-green-50'} border-l-4 ${netGain < 0 ? 'border-red-500' : 'border-green-500'}">
+                        <p class="font-extrabold text-xl ${netGainColor}">GANANCIA NETA DEL PERÍODO: $${netGain.toFixed(2)}</p>
+                    </div>
+                </div>
+
+                <h4 class="text-lg font-bold text-gray-800 mb-3">Detalle de Transacciones:</h4>
+                <div class="overflow-x-auto border rounded-lg">
+                    <table class="min-w-full divide-y divide-gray-200">
+                        <thead class="bg-gray-100">
+                            <tr>
+                                <th scope="col" class="px-4 py-2 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">Fecha</th>
+                                <th scope="col" class="px-4 py-2 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">Descripción/Cliente</th>
+                                <th scope="col" class="px-4 py-2 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">Monto</th>
+                                <th scope="col" class="px-4 py-2 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">Ganancia/Gasto</th>
+                                <th scope="col" class="px-4 py-2 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">Tipo</th>
+                            </tr>
+                        </thead>
+                        <tbody class="bg-white divide-y divide-gray-200">
+                            ${transactionsHtml || `<tr><td colspan="5" class="px-4 py-4 text-center text-gray-500">No hubo transacciones en este período.</td></tr>`}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+            
+            document.getElementById('closeout-detail-content').innerHTML = contentHtml;
+            document.getElementById('closeout-detail-modal').classList.remove('hidden');
+        };
+        window.renderCloseoutDetail = renderCloseoutDetail;
+
+        const closeCloseoutDetailModal = () => {
+            document.getElementById('closeout-detail-modal').classList.add('hidden');
+        };
+        window.closeCloseoutDetailModal = closeCloseoutDetailModal;
+        
+        const renderHistorialReportesSection = () => {
+            const relevantDates = closeoutDates.length > 1 ? closeoutDates.slice(1) : []; 
+
+            let rows = '';
+            for (let i = 0; i < relevantDates.length; i++) {
+                const endDate = new Date(relevantDates[i]);
+                const startDate = new Date(closeoutDates[i]);
+                
+                const periodSales = salesData.filter(sale => {
+                    const saleDate = new Date(sale.date);
+                    return saleDate >= startDate && saleDate < endDate;
+                });
+                const periodExpenses = expensesData.filter(expense => {
+                    const expenseDate = new Date(expense.date);
+                    return expenseDate >= startDate && expenseDate < endDate;
+                });
+
+                const periodMetrics = calculateKeyMetrics(periodSales, periodExpenses, [startDate.toISOString(), endDate.toISOString()]);
+                const netGain = parseFloat(periodMetrics.netGain);
+                const netGainColor = netGain < 0 ? 'text-red-700' : 'text-green-700';
+
+                rows += `
+                    <tr class="bg-white hover:bg-gray-50 transition-colors duration-150">
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${formatDate(startDate)}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">${formatDate(endDate)}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-bold ${netGainColor}">$${netGain.toFixed(2)}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-green-600" style="color: var(--success-color);">$${periodMetrics.totalGain}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700">${periodMetrics.totalTransactions}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                            <button onclick="playSound('click'); renderCloseoutDetail(${i + 1})" class="transition duration-150 p-2 rounded-full hover:bg-red-100" style="color: var(--primary-color);">
+                                Ver Detalle
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }
+            
+            return `
+                <h2 class="text-3xl font-bold mb-6 text-gray-800 content-fade-in">Historial de Cortes de Caja</h2>
+                <div class="bg-white p-6 rounded-xl shadow-lg mt-4 overflow-x-auto content-fade-in" style="animation-delay: 0.1s;">
+                    <p class="text-sm text-gray-500 mb-4">Muestra los períodos cerrados y la Ganancia Neta obtenida en cada uno. Los períodos se basan en las fechas de **Corte de Caja**.</p>
+                    <table class="min-w-full divide-y divide-gray-200">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Inicio del Período</th>
+                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Fecha de Corte</th>
+                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Ganancia Neta</th>
+                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Ganancia Bruta</th>
+                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Transacciones</th>
+                                <th scope="col" class="relative px-6 py-3"></th>
+                            </tr>
+                        </thead>
+                        <tbody class="bg-white divide-y divide-gray-200">
+                            ${rows || `<tr><td colspan="6" class="px-6 py-4 text-center text-gray-500">Aún no hay cortes de caja registrados. El período actual comenzó en el inicio.</td></tr>`}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        };
+        window.renderHistorialReportesSection = renderHistorialReportesSection;
+
+        // --- COMPAÑIAS ---
+        const renderCompaniasSection = () => {
+            const companyList = companiesData.map(c => `
+                <li class="flex justify-between items-center bg-gray-50 p-4 rounded-lg shadow-sm border-l-4" style="border-color: var(--success-color);">
+                    <span class="text-gray-700 font-medium">${c}</span>
+                    <button onclick="deleteCompany('${c}')" class="text-red-500 hover:text-red-700 transition duration-150 p-2 rounded-full hover:bg-red-100 active:scale-[0.9]">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                    </button>
+                </li>
+            `).join('');
+
+            return `
+                <h2 class="text-3xl font-bold mb-6 text-gray-800 content-fade-in">Gestión de Compañías</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="bg-white p-6 rounded-xl shadow-lg content-fade-in">
+                        <h3 class="text-xl font-bold text-gray-800 mb-4 border-b pb-2" style="font-size: 1.8rem; color: var(--primary-color-dark);">Añadir Nueva Compañía</h3>
+                        <div class="input-group mb-4">
+                            <input type="text" id="new-company" 
+                                class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-red-500 focus:ring-red-500 p-2 border transition-all duration-200" 
+                                placeholder=" " required
+                                style="--tw-ring-color: var(--primary-color); --tw-border-color: var(--primary-color);">
+                            <label for="new-company">Nombre de la Compañía</label>
+                        </div>
+                        <button onclick="addCompany()" 
+                                class="w-full text-white py-3 rounded-lg font-semibold transition duration-150 shadow-lg hover:shadow-xl transform hover:scale-[1.01] active:scale-[0.98] btn-premium-navidad" 
+                                style="background-color: var(--primary-color);">
+                            Añadir Compañía
+                        </button>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl shadow-lg content-fade-in" style="animation-delay: 0.1s;">
+                        <h3 class="text-xl font-bold text-gray-800 mb-4 border-b pb-2" style="font-size: 1.8rem; color: var(--success-color);">Compañías Actuales (${companiesData.length})</h3>
+                        <ul class="space-y-3 max-h-96 overflow-y-auto">
+                            ${companyList || '<p class="text-gray-500 text-center py-5">No hay compañías registradas.</p>'}
+                        </ul>
+                    </div>
+                </div>
+            `;
+        };
+        window.renderCompaniasSection = renderCompaniasSection;
+
+        // --- MONTOS Y COMISIONES ---
+        const renderMontosComisionesSection = () => {
+            const amountList = fixedAmounts.map(amount => `
+                <li class="flex justify-between items-center bg-gray-50 p-3 rounded-lg border-l-4" style="border-color: var(--primary-color);">
+                    <span class="text-gray-700 font-medium">$${amount.toFixed(2)}</span>
+                    <button onclick="deleteAmount(${amount})" class="text-red-500 hover:text-red-700 transition duration-150 p-1 rounded-full hover:bg-red-100 active:scale-[0.9]">🗑️</button>
+                </li>
+            `).join('');
+
+            const commissionList = fixedCommissions.map(commission => `
+                <li class="flex justify-between items-center bg-gray-50 p-3 rounded-lg border-l-4" style="border-color: var(--success-color);">
+                    <span class="text-gray-700 font-medium">$${commission.toFixed(2)}</span>
+                    <button onclick="deleteCommission(${commission})" class="text-red-500 hover:text-red-700 transition duration-150 p-1 rounded-full hover:bg-red-100 active:scale-[0.9]">🗑️</button>
+                </li>
+            `).join('');
+
+            return `
+                <h2 class="text-3xl font-bold mb-6 text-gray-800 content-fade-in">Gestión de Montos y Comisiones</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="bg-white p-6 rounded-xl shadow-lg content-fade-in">
+                        <h3 class="text-xl font-bold text-gray-800 mb-4 border-b pb-2" style="font-size: 1.8rem; color: var(--primary-color-dark);">Montos Fijos (Botones Rápidos)</h3>
+                        <div class="input-group mb-4">
+                            <input type="number" id="new-amount" 
+                                class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-red-500 focus:ring-red-500 p-2 border transition-all duration-200" 
+                                placeholder=" " min="0.01" step="any" required
+                                style="--tw-ring-color: var(--primary-color); --tw-border-color: var(--primary-color);">
+                            <label for="new-amount">Nuevo Monto ($)</label>
+                        </div>
+                        <button onclick="addAmount()" class="w-full text-white py-3 rounded-lg font-semibold transition duration-150 shadow-lg mb-6 btn-premium-navidad" style="background-color: var(--primary-color);">Añadir Monto</button>
+                        <h4 class="text-lg font-semibold text-gray-700 mb-3" style="font-family: 'Inter', sans-serif;">Montos Actuales (${fixedAmounts.length})</h4>
+                        <ul class="space-y-3 max-h-64 overflow-y-auto">
+                            ${amountList || '<p class="text-gray-500 text-center py-5">No hay montos fijos registrados.</p>'}
+                        </ul>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-xl shadow-lg content-fade-in" style="animation-delay: 0.2s;">
+                        <h3 class="text-xl font-bold text-gray-800 mb-4 border-b pb-2" style="font-size: 1.8rem; color: var(--success-color);">Comisiones Fijas (Sugerencias)</h3>
+                        <div class="input-group mb-4">
+                            <input type="number" id="new-commission" 
+                                class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500 p-2 border transition-all duration-200" 
+                                placeholder=" " min="0" step="any" required
+                                style="--tw-ring-color: var(--success-color); --tw-border-color: var(--success-color);">
+                            <label for="new-commission">Nueva Comisión ($)</label>
+                        </div>
+                        <button onclick="addCommission()" class="w-full text-white py-3 rounded-lg font-semibold transition duration-150 shadow-lg hover:opacity-90 mb-6 btn-success-navidad" style="background-color: var(--success-color);">Añadir Comisión</button>
+                        <h4 class="text-lg font-semibold text-gray-700 mb-3" style="font-family: 'Inter', sans-serif;">Comisiones Actuales (${fixedCommissions.length})</h4>
+                        <ul class="space-y-3 max-h-64 overflow-y-auto">
+                            ${commissionList || '<p class="text-gray-500 text-center py-5">No hay comisiones fijas registradas.</p>'}
+                        </ul>
+                    </div>
+                </div>
+            `;
+        };
+        window.renderMontosComisionesSection = renderMontosComisionesSection;
+        
+        // --- CONFIGURACIÓN ---
+        const renderConfiguracionSection = () => {
+            const exportData = JSON.stringify({ salesData, expensesData, companiesData, fixedAmounts, fixedCommissions, closeoutDates }, null, 2);
+            
+            const handleExport = () => {
+                playSound('click');
+                const blob = new Blob([exportData], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `${APP_NAME}_backup_${new Date().toISOString().slice(0, 10)}.json`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                showToast('Datos exportados con éxito.', 'success');
+            };
+            window.handleExport = handleExport;
+
+            const handleImport = () => {
+                playSound('click');
+                const fileInput = document.createElement('input');
+                fileInput.type = 'file';
+                fileInput.accept = 'application/json';
+                fileInput.onchange = (e) => {
+                    const file = e.target.files[0];
+                    if (!file) return;
+
+                    const reader = new FileReader();
+                    reader.onload = (event) => {
+                        try {
+                            const importedData = JSON.parse(event.target.result);
+                            
+                            showCustomConfirmModal(
+                                'Confirmar Importación',
+                                '¿Está seguro de reemplazar los datos actuales con el archivo importado? Esto es irreversible.',
+                                () => {
+                                    if (importedData.salesData) salesData = importedData.salesData;
+                                    if (importedData.expensesData) expensesData = importedData.expensesData;
+                                    if (importedData.companiesData) companiesData = importedData.companiesData;
+                                    if (importedData.fixedAmounts) fixedAmounts = importedData.fixedAmounts;
+                                    if (importedData.fixedCommissions) fixedCommissions = importedData.fixedCommissions;
+                                    if (importedData.closeoutDates) closeoutDates = importedData.closeoutDates;
+                                    
+                                    nextSaleId = salesData.length > 0 ? Math.max(...salesData.map(s => s.id)) + 1 : 1; 
+                                    nextExpenseId = expensesData.length > 0 ? Math.max(...expensesData.map(e => e.id)) + 1 : 1; 
+
+                                    saveAllData();
+                                    showToast('Datos importados con éxito.', 'success');
+                                    loadSection('inicio'); 
+                                }
+                            );
+
+                        } catch (error) {
+                            showToast('Error al leer el archivo JSON. Asegúrate de que el formato es correcto.', 'error');
+                            console.error('Import error:', error);
+                            playSound('error');
+                        }
+                    };
+                    reader.readAsText(file);
+                };
+                fileInput.click();
+            };
+            window.handleImport = handleImport;
+
+
+            return `
+                <h2 class="text-3xl font-bold mb-6 text-gray-800 content-fade-in">Configuración y Mantenimiento</h2>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="bg-white p-6 rounded-xl shadow-lg content-fade-in">
+                        <h3 class="text-xl font-bold text-gray-800 mb-4 border-b pb-2" style="font-size: 1.8rem; color: var(--primary-color-dark);">Ajustes Generales</h3>
+                        <div class="space-y-4">
+                            <div class="input-group">
+                                <input type="text" id="app-name-input" 
+                                    class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-red-500 focus:ring-red-500 p-2 border transition-all duration-200" 
+                                    placeholder=" " required value="${APP_NAME}"
+                                    style="--tw-ring-color: var(--primary-color); --tw-border-color: var(--primary-color);">
+                                <label for="app-name-input">Nombre de la Aplicación</label>
+                            </div>
+                            <div class="input-group">
+                                <input type="password" id="admin-password-input" 
+                                    class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-red-500 focus:ring-red-500 p-2 border text-center tracking-widest transition-all duration-200" 
+                                    placeholder=" " maxlength="4" required value="${ADMIN_PASSWORD}"
+                                    style="--tw-ring-color: var(--primary-color); --tw-border-color: var(--primary-color);">
+                                <label for="admin-password-input">Contraseña de Acceso (4 dígitos)</label>
+                            </div>
+                            <div class="input-group">
+                                <label for="primary-color-input" class="block text-sm font-medium text-gray-700 mb-1" style="font-family: 'Inter', sans-serif;">Color Primario (Rojo/Botones)</label>
+                                <input type="color" id="primary-color-input" 
+                                    class="w-full h-10 rounded-lg border border-gray-300 transition-all duration-200" 
+                                    value="${PRIMARY_COLOR}">
+                            </div>
+                            <div class="input-group">
+                                <label for="primary-color-dark-input" class="block text-sm font-medium text-gray-700 mb-1" style="font-family: 'Inter', sans-serif;">Color Primario Oscuro (Bordes)</label>
+                                <input type="color" id="primary-color-dark-input" 
+                                    class="w-full h-10 rounded-lg border border-gray-300 transition-all duration-200" 
+                                    value="${PRIMARY_COLOR_DARK}">
+                            </div>
+                        </div>
+                        <button onclick="saveAppSettings()" 
+                                class="w-full text-white py-3 rounded-lg font-semibold transition duration-150 shadow-lg hover:shadow-xl transform hover:scale-[1.01] active:scale-[0.98] mt-6 btn-premium-navidad" 
+                                style="background-color: var(--primary-color);">
+                            Guardar Configuración
+                        </button>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-xl shadow-lg content-fade-in" style="animation-delay: 0.1s;">
+                        <h3 class="text-xl font-bold text-gray-800 mb-4 border-b pb-2" style="font-size: 1.8rem; color: var(--success-color);">Respaldo y Recuperación</h3>
+                        <p class="text-sm text-gray-600 mb-4">Exporta o importa el archivo JSON para guardar tus registros.</p>
+                        
+                        <textarea readonly class="w-full h-40 p-3 mb-4 text-xs font-mono bg-gray-50 border rounded-lg resize-none" onclick="this.select()">
+${exportData}
+                        </textarea>
+
+                        <button onclick="handleExport()" class="w-full py-3 rounded-lg font-semibold transition duration-150 shadow-md active:scale-[0.98] btn-success-navidad" style="background-color: var(--success-color); color: white;"> 
+                            Exportar Datos (JSON)
+                        </button>
+                        <button onclick="handleImport()" class="w-full py-3 rounded-lg font-semibold transition duration-150 shadow-md bg-gray-200 text-gray-700 hover:bg-gray-300 mt-3"> 
+                            Importar Datos (JSON) 
+                        </button>
+
+                        <button onclick="showCustomConfirmModal('Confirmar Reinicio', '¿Está seguro de borrar TODA la información de ventas y gastos? Esta acción es irreversible.', () => { salesData = []; expensesData = []; closeoutDates = [new Date(0).toISOString()]; saveAllData(); showToast('Datos reiniciados.', 'error'); loadSection('inicio'); })" 
+                                class="w-full py-3 rounded-lg font-semibold transition duration-150 shadow-md text-white hover:opacity-90 mt-6 active:scale-[0.98]" 
+                                style="background-color: #8B0000;"> 
+                            Reiniciar TODA la base de datos 
+                        </button>
+                    </div>
+                </div>
+            `;
+        };
+        window.renderConfiguracionSection = renderConfiguracionSection;
+        
+
+        // --- *NUEVA* FUNCIÓN PARA CERRAR SIDEBAR (SIN SONIDO) ---
+        const closeSidebarMobile = () => {
+            const sidebar = document.getElementById('sidebar');
+            const main = document.getElementById('main-content');
+
+            if (window.innerWidth < 1024 && !sidebar.classList.contains('-translate-x-full')) {
+                sidebar.classList.add('-translate-x-full');
+                main.classList.remove('opacity-50', 'pointer-events-none');
+                document.getElementById('device-indicator-btn').classList.remove('left-64');
+                document.getElementById('device-indicator-btn').classList.add('left-4');
+            }
+        };
+        window.closeSidebarMobile = closeSidebarMobile;
+
+
+        // --- LÓGICA DE NAVEGACIÓN (MODIFICADA) ---
+        const loadSection = (sectionName, options = {}) => {
+            // --- ¡MEJORA! Cierra el menú en móvil al cargar sección ---
+            closeSidebarMobile(); 
+            
+            navItems.forEach(item => item.classList.remove('active', 'text-gray-700'));
+            
+            let contentHtml = '';
+            
+            switch (sectionName) {
+                case 'inicio':
+                    document.getElementById('nav-inicio').classList.add('active');
+                    contentHtml = renderInicioSection();
+                    break;
+                case 'historial':
+                    document.getElementById('nav-historial').classList.add('active');
+                    contentHtml = renderHistorialSection(options);
+                    break;
+                case 'reportes':
+                    document.getElementById('nav-reportes').classList.add('active');
+                    contentHtml = renderReportesSection();
+                    break;
+                case 'historialreportes':
+                    document.getElementById('nav-historialreportes').classList.add('active');
+                    contentHtml = renderHistorialReportesSection();
+                    break;
+                case 'companias':
+                    document.getElementById('nav-companias').classList.add('active');
+                    contentHtml = renderCompaniasSection();
+                    break;
+                case 'montocomisiones':
+                    document.getElementById('nav-montocomisiones').classList.add('active');
+                    contentHtml = renderMontosComisionesSection();
+                    break;
+                case 'configuracion':
+                    document.getElementById('nav-configuracion').classList.add('active');
+                    contentHtml = renderConfiguracionSection();
+                    break;
+                default:
+                    document.getElementById('nav-inicio').classList.add('active');
+                    contentHtml = renderInicioSection();
+            }
+
+            mainContent.classList.add('opacity-0');
+            setTimeout(() => {
+                mainContent.innerHTML = contentHtml;
+                mainContent.classList.remove('opacity-0');
+
+                if (sectionName === 'inicio') {
+                    updateMetricsDashboard();
+                    togglePendingField(); 
+                } else if (sectionName === 'reportes') {
+                    updateReportChart();
+                }
+            }, 300); 
+        };
+        window.loadSection = loadSection;
+
+
+        // --- LÓGICA DE RESPONSIVIDAD (MODIFICADA) ---
+        const toggleSidebar = () => {
+            playSound('click');
+            const sidebar = document.getElementById('sidebar');
+            const main = document.getElementById('main-content');
+            
+            sidebar.classList.toggle('-translate-x-full');
+            
+            if (window.innerWidth < 1024) {
+                main.classList.toggle('opacity-50', !sidebar.classList.contains('-translate-x-full'));
+                main.classList.toggle('pointer-events-none', !sidebar.classList.contains('-translate-x-full'));
+            }
+
+            document.getElementById('device-indicator-btn').classList.toggle('left-4', sidebar.classList.contains('-translate-x-full'));
+            document.getElementById('device-indicator-btn').classList.toggle('left-64', !sidebar.classList.contains('-translate-x-full'));
+        };
+        window.toggleSidebar = toggleSidebar;
+
+        const updateDeviceIndicator = () => {
+            const isMobile = window.innerWidth < 1024;
+            const btn = document.getElementById('device-indicator-btn');
+            const icon = document.getElementById('device-icon');
+            const text = document.getElementById('device-text');
+            const sidebar = document.getElementById('sidebar');
+            const main = document.getElementById('main-content');
+
+            if (isMobile) {
+                btn.classList.remove('hidden', 'bg-gray-200', 'text-gray-700');
+                btn.classList.add('text-white');
+                btn.style.backgroundColor = 'var(--primary-color)';
+                icon.innerHTML = '☰';
+                text.textContent = 'Menú';
+                if (!sidebar.classList.contains('-translate-x-full')) {
+                    sidebar.classList.add('-translate-x-full'); 
+                }
+                main.classList.add('w-full'); 
+            } else {
+                btn.classList.add('hidden');
+                sidebar.classList.remove('-translate-x-full'); 
+                main.classList.remove('w-full');
+                
+                // --- ¡MEJORA! Limpia el overlay si se redimensiona de móvil a desktop ---
+                main.classList.remove('opacity-50', 'pointer-events-none'); 
+            }
+        };
+        window.addEventListener('resize', updateDeviceIndicator);
+        window.onload = updateDeviceIndicator;
+        
+    </script>
+</body>
+</html>
